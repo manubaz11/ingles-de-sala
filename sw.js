@@ -1,7 +1,7 @@
 // Inglés de Sala – service worker: guarda la app y los audios para usarla sin internet
-const CACHE = 'ingles-sala-v3.0';
+const CACHE = 'ingles-sala-v4.0';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
-const AUDIO = ["audio-u01.bin", "audio-u02.bin", "audio-u03.bin", "audio-u04.bin", "audio-u05.bin", "audio-u06.bin", "audio-u07.bin", "audio-u08.bin", "audio-u09.bin", "audio-u10.bin", "audio-u11.bin", "audio-u12.bin", "audio-u13.bin", "audio-u14.bin", "audio-u15.bin"];
+const AUDIO = ["audio-num.bin", "audio-u01.bin", "audio-u02.bin", "audio-u03.bin", "audio-u04.bin", "audio-u05.bin", "audio-u06.bin", "audio-u07.bin", "audio-u08.bin", "audio-u09.bin", "audio-u10.bin", "audio-u11.bin", "audio-u12.bin", "audio-u13.bin", "audio-u14.bin", "audio-u15.bin", "audio-u16.bin", "audio-u17.bin", "audio-u18.bin", "audio-u19.bin"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(async c => { await c.addAll(CORE); await Promise.allSettled(AUDIO.map(f => c.add('./' + f))); }).then(() => self.skipWaiting()));
 });
