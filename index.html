@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Sala EN">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131F24" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Inglés de Sala</title>
+<style>
+:root{
+  --bg:#FFFFFF; --surface:#FFFFFF; --soft:#F7F7F7; --line:#E5E5E5; --line-s:#D0D0D0; --text:#3C3C3C; --muted:#8A8A8A;
+  --green:#58CC02; --green-s:#58A700; --blue:#1CB0F6; --blue-s:#1899D6; --red:#FF4B4B; --red-s:#EA2B2B;
+  --orange:#FF9600; --orange-s:#E08500; --yellow:#FFC800; --yellow-s:#E0B000; --purple:#CE82FF; --purple-s:#A568CC;
+  --note-bg:#FFF6D6; --note-tx:#8A6400; --pron-bg:#DDF4FF; --pron-tx:#1077A8;
+  --ok-bg:#D7FFB8; --ok-tx:#58A700; --bad-bg:#FFDFE0; --bad-tx:#EA2B2B;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#131F24; --surface:#1A2A31; --soft:#202F36; --line:#37464F; --line-s:#2A383F; --text:#F1F7FB; --muted:#93A6AF;
+    --note-bg:#3A3215; --note-tx:#FFD95A; --pron-bg:#123447; --pron-tx:#7FD3FF; --ok-bg:#1E3A12; --ok-tx:#79E33A; --bad-bg:#45191B; --bad-tx:#FF8A8A; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+  font-family:ui-rounded,"SF Pro Rounded","Nunito","Varela Round",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);overscroll-behavior-y:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+input,select,textarea{font:inherit;font-size:17px;color:var(--text)}
+#app{max-width:560px;margin:0 auto;min-height:100vh}
+.screen{padding:14px 16px calc(104px + env(safe-area-inset-bottom))}
+h1{font-size:26px;font-weight:900;margin:0;letter-spacing:-.3px}
+h2.sec{font-size:14px;font-weight:900;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:26px 2px 10px}
+.green{--c:var(--green);--s:var(--green-s)} .blue{--c:var(--blue);--s:var(--blue-s)} .red{--c:var(--red);--s:var(--red-s)}
+.orange{--c:var(--orange);--s:var(--orange-s)} .yellow{--c:var(--yellow);--s:var(--yellow-s)} .purple{--c:var(--purple);--s:var(--purple-s)}
+
+/* botones */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-radius:16px;padding:15px 14px;font-weight:900;font-size:16px;
+  letter-spacing:.6px;text-transform:uppercase;color:#fff;background:var(--c,var(--green));box-shadow:0 4px 0 var(--s,var(--green-s));
+  transition:transform .06s,box-shadow .06s;user-select:none;-webkit-user-select:none}
+.btn:active{transform:translateY(4px);box-shadow:0 0 0 transparent}
+.btn:disabled{background:var(--line);color:var(--muted);box-shadow:0 4px 0 var(--line-s);transform:none}
+.btn.small{padding:10px 12px;font-size:13px;border-radius:12px;width:auto}
+.btn.ghost{--c:var(--surface);--s:var(--line);color:var(--text);border:2px solid var(--line)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.link{display:block;margin:18px auto 4px;font-weight:900;color:var(--blue);text-transform:uppercase;font-size:14px;letter-spacing:.5px}
+.link.danger{color:var(--red)}
+.skip{display:block;margin:0 auto 12px;font-weight:900;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.5px}
+
+/* barra superior */
+.topbar{position:sticky;top:0;z-index:6;background:var(--bg);display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;border-bottom:2px solid var(--line);max-width:560px;margin:0 auto}
+.tp{display:flex;align-items:center;gap:5px;font-weight:900;font-size:17px;padding:6px 8px;border-radius:12px}
+.tp:active{background:var(--soft)}
+.tp.fire{color:var(--orange)} .tp.fire.off{color:var(--muted)} .tp.fire.off span{filter:grayscale(1);opacity:.6}
+.tp.gem{color:var(--blue)} .tp.xp{color:var(--yellow-s)} .tp.ice{color:var(--blue)}
+.flag{font-size:26px}
+
+/* mascota y bocadillo */
+.mascot{display:block}
+.hero{display:flex;align-items:center;gap:12px;margin:14px 0 6px}
+.hero .mascot{width:92px;height:92px;flex:none}
+.bubble{position:relative;flex:1;border:2px solid var(--line);border-radius:18px;padding:12px 14px;font-weight:800;font-size:16px;line-height:1.35;background:var(--surface)}
+.bubble::before{content:"";position:absolute;left:-10px;top:50%;margin-top:-8px;border:8px solid transparent;border-right:10px solid var(--line);border-left:0}
+.bubble::after{content:"";position:absolute;left:-7px;top:50%;margin-top:-6px;border:6px solid transparent;border-right:8px solid var(--surface);border-left:0}
+.goalbar{margin:6px 0 2px}
+.goalbar div{display:flex;justify-content:space-between;font-weight:900;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.pbar{height:16px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:6px}
+.pbar i{display:block;height:100%;border-radius:999px;background:var(--c,var(--yellow));position:relative;transition:width .35s}
+.pbar i::after{content:"";position:absolute;left:8px;right:8px;top:4px;height:4px;border-radius:4px;background:rgba(255,255,255,.35)}
+
+/* avisos */
+.banner{position:relative;display:flex;flex-direction:column;gap:6px;padding:14px 44px 14px 16px;border-radius:16px;margin:12px 0;font-size:15px;font-weight:700;line-height:1.35}
+.banner b{font-size:16px;font-weight:900}
+.banner.b-blue{background:var(--pron-bg);color:var(--pron-tx)}
+.banner.b-yellow{background:var(--note-bg);color:var(--note-tx);padding-right:16px}
+.banner .x{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;font-weight:900;opacity:.7}
+.banner .btn{align-self:flex-start;margin-top:6px}
+.cta{display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:#fff;background:var(--c);box-shadow:0 5px 0 var(--s);border-radius:20px;padding:14px 16px;margin:14px 0 4px}
+.cta:active{transform:translateY(5px);box-shadow:none}
+.cta i{font-style:normal;font-size:30px}
+.cta b{display:block;font-size:17px;font-weight:900}
+.cta small{display:block;font-weight:700;font-size:14px;opacity:.92}
+
+/* camino */
+.unit-h{display:flex;align-items:center;gap:12px;margin:26px 0 22px;border-radius:18px;padding:16px;color:#fff;background:var(--c);box-shadow:0 5px 0 var(--s)}
+.unit-h>div{flex:1;min-width:0}
+.unit-h small{display:block;opacity:.9;font-weight:900;text-transform:uppercase;letter-spacing:.8px;font-size:12px}
+.unit-h h3{margin:3px 0;font-size:20px;font-weight:900;line-height:1.15}
+.unit-h p{margin:0;font-weight:700;font-size:14px;opacity:.95;line-height:1.3}
+.guide-btn{flex:none;width:50px;height:50px;border-radius:14px;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.4);font-size:24px}
+.path{display:flex;flex-direction:column;align-items:center;gap:22px;padding:30px 0 8px}
+.nw{position:relative}
+.node{scroll-margin:140px 0 120px;position:relative;width:76px;height:70px;border-radius:50%;background:var(--c);box-shadow:0 7px 0 var(--s);color:#fff;font-size:30px;font-weight:900;display:grid;place-items:center;transition:transform .06s}
+.node:active{transform:translateY(5px);box-shadow:0 2px 0 var(--s)}
+.node.locked{background:var(--line);box-shadow:0 7px 0 var(--line-s);color:var(--muted)}
+.node.locked span{filter:grayscale(1);opacity:.55}
+.node.done::after{content:"✓";position:absolute;right:-4px;bottom:-4px;width:26px;height:26px;border-radius:50%;background:var(--yellow);border:3px solid var(--bg);font-size:14px;color:#fff;display:grid;place-items:center}
+.nw.current::before{content:"";position:absolute;left:-11px;top:-11px;right:-11px;bottom:-15px;border-radius:50%;border:6px solid var(--c);opacity:.28}
+.tip{pointer-events:none;position:absolute;bottom:calc(100% + 16px);left:50%;transform:translateX(-50%);background:var(--surface);border:2px solid var(--line);color:var(--c);
+  font-weight:900;font-size:15px;letter-spacing:.5px;padding:9px 14px;border-radius:14px;white-space:nowrap;animation:bob 1.3s ease-in-out infinite;z-index:2}
+.tip::after{content:"";position:absolute;left:50%;top:100%;margin-left:-8px;border:8px solid transparent;border-top-color:var(--line)}
+@keyframes bob{50%{transform:translateX(-50%) translateY(-6px)}}
+.node.chest{background:var(--yellow);box-shadow:0 7px 0 var(--yellow-s)}
+.node.chest.locked{background:var(--line);box-shadow:0 7px 0 var(--line-s)}
+.node.chest.done{background:var(--soft);box-shadow:0 7px 0 var(--line)}
+.node.review.done{background:var(--yellow);box-shadow:0 7px 0 var(--yellow-s)}
+.path-end{text-align:center;color:var(--muted);font-weight:800;margin:30px 0}
+
+/* lección */
+.lesson{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+.l-top{display:flex;align-items:center;gap:12px;padding:12px 16px 4px}
+.icon-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:22px;font-weight:900;color:var(--muted);flex:none}
+.combo{font-weight:900;color:var(--orange);font-size:16px;flex:none;min-width:44px;text-align:right}
+.l-body{flex:1;padding:10px 16px 22px}
+.l-title{font-size:23px;font-weight:900;margin:6px 0 18px;line-height:1.2}
+.l-foot{position:sticky;bottom:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-top:2px solid var(--line);z-index:3}
+.l-foot.ok{background:var(--ok-bg);border-color:transparent}
+.l-foot.bad{background:var(--bad-bg);border-color:transparent}
+.fb{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.fb-ic{flex:none;width:44px;height:44px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-size:24px;font-weight:900}
+.l-foot.ok .fb-ic{color:var(--ok-tx)} .l-foot.bad .fb-ic{color:var(--bad-tx)}
+.fb-t{flex:1;min-width:0}
+.fb-t h3{margin:2px 0 4px;font-size:21px;font-weight:900}
+.l-foot.ok h3,.l-foot.ok p{color:var(--ok-tx)} .l-foot.bad h3,.l-foot.bad p{color:var(--bad-tx)}
+.fb-t p{margin:4px 0 0;font-weight:800;font-size:15px;line-height:1.35}
+.fb-t p.big{font-size:18px}
+.fb-spk{flex:none;width:42px;height:42px;border-radius:12px;background:var(--surface);font-size:20px}
+.fb-btns{flex:none;display:flex;flex-direction:column;gap:8px}
+.fb-t p.fb-pron{display:inline-block;margin-top:8px;padding:6px 12px;border-radius:12px;background:var(--surface);font-size:17px;font-weight:900;letter-spacing:.3px}
+.say-row{display:flex;align-items:flex-end;gap:10px;margin-bottom:22px}
+.say-row .mascot{width:86px;height:86px;flex:none}
+.say-row .bubble{font-size:20px;padding:14px 16px}
+.say-row .bubble .spk{margin-left:6px;vertical-align:middle}
+.opts{display:grid;gap:12px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;font-weight:800;font-size:17px;text-align:left;background:var(--surface);line-height:1.3}
+.opt:active{transform:translateY(2px);border-bottom-width:2px}
+.opt .k{flex:none;width:28px;height:28px;border:2px solid var(--line);border-radius:8px;display:grid;place-items:center;font-size:13px;color:var(--muted)}
+.opt.sel{border-color:var(--blue);background:var(--pron-bg);color:var(--pron-tx)}
+.opt.sel .k{border-color:var(--blue);color:var(--blue)}
+.opt.right{border-color:var(--green);background:var(--ok-bg);color:var(--ok-tx)}
+.opt.wrong{border-color:var(--red);background:var(--bad-bg);color:var(--bad-tx)}
+.opt:disabled{pointer-events:none}
+.answer-area{min-height:124px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;padding:4px 0 10px;
+  background:repeating-linear-gradient(to bottom,transparent 0,transparent 58px,var(--line) 58px,var(--line) 60px)}
+.bank{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:24px}
+.tile{padding:10px 14px;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;font-weight:800;font-size:17px;background:var(--surface);min-height:48px}
+.tile:active{transform:translateY(2px);border-bottom-width:2px}
+.tile.used{background:var(--line);color:transparent;border-color:var(--line);pointer-events:none}
+textarea.ans{display:block;width:100%;min-height:130px;border:2px solid var(--line);border-radius:16px;padding:14px;font-size:19px;font-weight:700;background:var(--soft);resize:none;outline:none}
+textarea.ans:focus{border-color:var(--blue)}
+.listen-row{display:flex;align-items:center;justify-content:center;gap:18px;margin:10px 0 28px}
+.spk{--c:var(--blue);--s:var(--blue-s);display:inline-grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--c);box-shadow:0 4px 0 var(--s);font-size:21px;color:#fff}
+.spk:active{transform:translateY(4px);box-shadow:none}
+.spk.slow{--c:var(--purple);--s:var(--purple-s)}
+.spk.big{width:124px;height:124px;border-radius:34px;font-size:56px;box-shadow:0 6px 0 var(--s)}
+.spk.mid{width:72px;height:72px;border-radius:22px;font-size:32px}
+.spk.sm{width:40px;height:40px;border-radius:12px;font-size:18px;flex:none}
+.intro{border:2px solid var(--line);border-radius:24px;padding:22px 20px;box-shadow:0 5px 0 var(--line);background:var(--surface)}
+.kind{display:inline-block;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.6px;padding:6px 10px;border-radius:10px;color:#fff;background:var(--c);margin-bottom:14px}
+.en{font-size:30px;font-weight:900;line-height:1.15;color:var(--green);letter-spacing:-.3px}
+.es{font-size:20px;font-weight:800;margin-top:10px;line-height:1.3}
+.pron-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:16px}
+.pron{background:var(--pron-bg);color:var(--pron-tx);padding:9px 14px;border-radius:14px;font-weight:900;font-size:18px;letter-spacing:.3px}
+.note{margin-top:16px;background:var(--note-bg);color:var(--note-tx);padding:12px 14px;border-radius:14px;font-weight:800;font-size:15px;line-height:1.4}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pairs>div{display:grid;gap:12px;align-content:start}
+.pair{padding:14px 10px;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;font-weight:800;font-size:15px;min-height:58px;background:var(--surface);line-height:1.25}
+.pair.sel{border-color:var(--blue);background:var(--pron-bg);color:var(--pron-tx)}
+.pair.ok{border-color:var(--line);color:var(--muted);opacity:.45;pointer-events:none}
+.pair.flash{border-color:var(--red);background:var(--bad-bg);color:var(--bad-tx);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.client{display:flex;gap:10px;align-items:flex-start;margin-bottom:22px}
+.avatar{flex:none;width:64px;height:64px;border-radius:50%;background:var(--pron-bg);display:grid;place-items:center;font-size:36px}
+.cb{flex:1;min-width:0;border:2px solid var(--line);border-radius:18px;padding:12px 14px;background:var(--surface)}
+.cb small{display:block;font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:6px}
+.cb .ctext{font-size:18px;font-weight:800;line-height:1.3}
+.cb .ctext.hid{filter:blur(7px);user-select:none;-webkit-user-select:none}
+.cb .crow{display:flex;gap:8px;align-items:center;margin-top:10px}
+.cb .crow span{font-size:12px;font-weight:800;color:var(--muted)}
+.speak-card{text-align:center;padding:10px 0}
+.speak-card .en{margin-top:6px}
+
+/* recompensas */
+.reward{text-align:center;padding:34px 18px calc(30px + env(safe-area-inset-bottom));min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+.reward .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.reward .mascot{width:170px;height:170px;animation:pop .5s ease}
+.reward h1{font-size:30px;color:var(--orange);margin-top:10px}
+.reward p{font-weight:800;color:var(--muted);font-size:16px;line-height:1.4;max-width:340px}
+.big-ic{font-size:110px;line-height:1;animation:pop .6s ease}
+.big-num{font-size:64px;font-weight:900;color:var(--orange);line-height:1}
+@keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0 6px;width:100%}
+.tile2{border:2px solid var(--c);border-radius:16px;overflow:hidden;text-align:center;background:var(--c)}
+.tile2 small{display:block;color:#fff;font-weight:900;font-size:12px;text-transform:uppercase;letter-spacing:.6px;padding:6px 2px}
+.tile2 b{display:block;font-size:22px;font-weight:900;padding:12px 2px;color:var(--c);background:var(--bg);border-radius:13px 13px 0 0}
+.week{display:flex;justify-content:center;gap:8px;margin:20px 0}
+.week div{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:900;font-size:12px;color:var(--muted)}
+.week i{font-style:normal;width:34px;height:34px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:16px;color:#fff}
+.week i.on{background:var(--orange)} .week i.fz{background:var(--blue)} .week i.today{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--orange)}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+
+/* tarjetas de práctica / logros / listas */
+.pcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;color:#fff;background:var(--c);box-shadow:0 5px 0 var(--s);border-radius:20px;padding:16px;margin-bottom:16px}
+.pcard:active{transform:translateY(5px);box-shadow:none}
+.pcard .mi{flex:none;width:54px;height:54px;border-radius:16px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:28px}
+.pcard .mt{flex:1;min-width:0}
+.pcard .mt b{display:block;font-size:19px;font-weight:900}
+.pcard .mt small{display:block;font-size:14px;font-weight:700;opacity:.92;margin-top:3px;line-height:1.3}
+.pcard .mc{flex:none;text-align:center;min-width:48px}
+.pcard .mc b{display:block;font-size:26px;font-weight:900;line-height:1}
+.pcard .mc small{display:block;font-size:11px;font-weight:800;text-transform:uppercase;opacity:.9;margin-top:3px}
+.pcard.off{filter:saturate(.35);opacity:.75}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{border:2px solid var(--line);border-radius:18px;padding:14px;display:flex;gap:10px;align-items:center}
+.stat i{font-style:normal;font-size:28px}
+.stat b{display:block;font-size:21px;font-weight:900}
+.stat small{display:block;color:var(--muted);font-weight:800;font-size:12px;text-transform:uppercase}
+.chart{display:flex;align-items:flex-end;gap:8px;height:150px;border:2px solid var(--line);border-radius:18px;padding:14px 14px 10px}
+.chart div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.chart i{display:block;width:100%;border-radius:7px;background:var(--yellow);min-height:4px}
+.chart i.zero{background:var(--line)} .chart i.today{background:var(--green)}
+.chart span{font-size:12px;font-weight:900;color:var(--muted)}
+.chart em{font-style:normal;font-size:11px;font-weight:900;color:var(--muted);min-height:13px}
+.box{border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.shop{display:flex;align-items:center;gap:14px}
+.shop .ic{font-size:44px}
+.shop div{flex:1}
+.shop b{display:block;font-weight:900;font-size:17px}
+.shop small{display:block;color:var(--muted);font-weight:700;font-size:14px;margin-top:2px;line-height:1.3}
+.ach{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:2px solid var(--soft)}
+.ach:last-child{border-bottom:0}
+.ach-ic{flex:none;width:62px;height:66px;border-radius:16px;background:var(--c);box-shadow:0 4px 0 var(--s);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:28px;color:#fff}
+.ach-ic small{font-size:10px;font-weight:900;text-transform:uppercase;margin-top:2px}
+.ach-ic.none{background:var(--line);box-shadow:0 4px 0 var(--line-s)} .ach-ic.none span{filter:grayscale(1);opacity:.6}
+.ach>div:last-child{flex:1;min-width:0}
+.ach b{display:block;font-weight:900;font-size:16px}
+.ach small{display:block;color:var(--muted);font-weight:700;font-size:13px;margin:2px 0 6px}
+.ach .pbar{height:12px;margin:0}
+.search{width:100%;padding:14px 16px;border-radius:16px;border:2px solid var(--line);background:var(--soft);outline:none;margin:12px 0}
+.search:focus{border-color:var(--blue)}
+.hscroll{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -16px;padding-left:16px;padding-right:16px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:9px 14px;border-radius:999px;border:2px solid var(--line);font-weight:800;font-size:14px;color:var(--muted);background:var(--surface);box-shadow:0 3px 0 var(--line);white-space:nowrap}
+.chip.on{color:#fff;background:var(--c);border-color:var(--s);box-shadow:0 3px 0 var(--s)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.uhead{font-weight:900;font-size:15px;margin:22px 2px 4px;display:flex;gap:8px;align-items:center}
+.item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;border:2px solid var(--line);border-radius:16px;margin-top:10px;background:var(--surface)}
+.item>div{flex:1;min-width:0}
+.item b{display:block;font-weight:900;font-size:16px;line-height:1.25}
+.item span.en2{display:block;color:var(--muted);font-weight:700;font-size:14px;margin-top:3px}
+.dots{flex:none;display:flex;gap:3px}
+.dots i{width:7px;height:16px;border-radius:3px;background:var(--line)}
+.dots i.on{background:var(--green)}
+.dots.due i.on{background:var(--orange)}
+.empty{text-align:center;color:var(--muted);font-weight:700;padding:30px 0}
+.hint{color:var(--muted);font-weight:700;font-size:14px;margin:12px 2px;line-height:1.45}
+
+/* ajustes */
+.group{border:2px solid var(--line);border-radius:18px;padding:4px 16px;margin-bottom:16px}
+.group h3{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:14px 0 6px}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:2px solid var(--soft)}
+.set:last-child{border-bottom:0}
+.set b{display:block;font-weight:900;font-size:16px}
+.set small{display:block;color:var(--muted);font-weight:700;font-size:13px;margin-top:2px}
+.switch{flex:none;width:56px;height:32px;border-radius:999px;background:var(--line);position:relative;transition:background .15s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 2px 2px rgba(0,0,0,.15)}
+.switch.on{background:var(--green)} .switch.on::after{transform:translateX(24px)}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{padding:9px 12px;font-weight:900;font-size:13px;color:var(--muted)}
+.seg button.on{background:var(--blue);color:#fff}
+.goals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 14px}
+.goal{border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;padding:12px;text-align:left;background:var(--surface)}
+.goal b{display:block;font-weight:900;font-size:16px}
+.goal small{display:block;color:var(--muted);font-weight:700;font-size:13px;margin-top:2px}
+.goal.on{border-color:var(--blue);background:var(--pron-bg)} .goal.on b{color:var(--pron-tx)}
+select.sel{width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--soft);margin:6px 0}
+.dbtns{display:grid;gap:12px;padding:12px 0 14px}
+.about{text-align:center;color:var(--muted);font-weight:700;font-size:13px;line-height:1.5}
+
+/* bienvenida */
+.welcome{padding:30px 18px calc(30px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;text-align:center}
+.welcome .mascot{width:180px;height:180px;margin:0 auto;animation:pop .6s ease}
+.welcome h1{font-size:30px;margin-top:10px}
+.welcome p{font-weight:700;color:var(--muted);font-size:16px;line-height:1.45}
+.welcome .goals{text-align:left}
+
+/* navegación */
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+.nav>div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;font-size:10px;font-weight:900;text-transform:uppercase;color:var(--muted);letter-spacing:.2px}
+.nav button span{font-size:23px;width:50px;height:34px;display:grid;place-items:center;border-radius:12px;border:2px solid transparent}
+.nav button.on{color:var(--blue)} .nav button.on span{background:var(--pron-bg);border-color:var(--blue)}
+
+/* modal y aviso */
+#modal{position:fixed;inset:0;z-index:40;display:none}
+#modal.open{display:block}
+.overlay{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;animation:fade .15s}
+@keyframes fade{from{opacity:0}}
+.sheet{width:100%;max-width:560px;max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg);border-radius:24px 24px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));animation:slide .2s ease-out}
+@keyframes slide{from{transform:translateY(40px);opacity:.5}}
+.sheet h3{font-size:22px;font-weight:900;margin:0 0 10px}
+.sheet p{font-weight:700;line-height:1.45;color:var(--muted);margin:0 0 10px}
+.sheet .kicker{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.6px;color:var(--c,var(--muted));margin-bottom:6px}
+.sheet label,.sheet .lbl{display:block;font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:12px 0 6px}
+.sheet input{display:block;width:100%;padding:13px 14px;border-radius:14px;border:2px solid var(--line);background:var(--soft);outline:none;margin-top:6px;font-weight:700;text-transform:none;letter-spacing:0}
+.sheet input:focus{border-color:var(--blue)}
+.sheet ul{padding-left:20px;margin:6px 0 14px} .sheet li{font-weight:700;line-height:1.45;margin-bottom:8px}
+.gitem{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:2px solid var(--soft)}
+.gitem div{flex:1;min-width:0} .gitem b{display:block;font-weight:900;color:var(--green)} .gitem span{display:block;font-weight:700;color:var(--muted);font-size:14px}
+.gitem em{display:block;font-style:normal;font-weight:800;font-size:13px;color:var(--pron-tx)}
+.prev{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 16px}
+.prev span{font-weight:800;font-size:13px;padding:6px 10px;border-radius:10px;background:var(--soft);color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:800;font-size:15px;opacity:0;pointer-events:none;transition:all .2s;z-index:70;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="toast"></div>
+<script id="content-data" type="application/json">{"version":2,"units":[{"id":"u01","title":"Saludos y cortesía","icon":"👋","desc":"Lo básico para sonar amable y profesional","tips":["Cómo leer la pronunciación: la sílaba en MAYÚSCULAS es la fuerte. \"z\" es la TH con la lengua entre los dientes; \"d\" en \"da\" (the) es una d suave; \"j\" es una j suave, aspirada.","En inglés británico la R al final de sílaba casi no suena: water = UOO-ta, order = OO-da.","Los británicos dicen \"please\", \"thank you\" y \"sorry\" todo el tiempo. Sin eso, suena brusco.","\"You alright?\" es solo un saludo. Respondé: \"Yes, thanks, and you?\""],"items":[{"k":"S","es":"Hola","en":"Hello","pron":"je-LOU","note":"Más informal: \"Hi there!\"","alt":["Hi","Hi there"],"id":"u01-01"},{"k":"S","es":"Buenos días","en":"Good morning","pron":"gud MOO-ning","note":"Hasta el mediodía","alt":[],"id":"u01-02"},{"k":"S","es":"Buenas tardes","en":"Good afternoon","pron":"gud aaf-ta-NUUN","note":"De las 12 a las 18, más o menos","alt":[],"id":"u01-03"},{"k":"S","es":"Buenas noches (al llegar)","en":"Good evening","pron":"gud IIV-ning","note":"\"Good night\" es solo para despedirse","alt":[],"id":"u01-04"},{"k":"S","es":"Por favor","en":"Please","pron":"PLIIZ","note":"","alt":[],"id":"u01-05"},{"k":"S","es":"Gracias","en":"Thank you","pron":"ZANK-iu","note":"TH: la lengua entre los dientes, como la \"z\" de España","alt":["Thanks"],"id":"u01-06"},{"k":"S","es":"Muchas gracias","en":"Thank you very much","pron":"ZANK-iu VE-ri MACH","note":"","alt":["Thanks very much","Thanks a lot"],"id":"u01-07"},{"k":"S","es":"De nada","en":"You're welcome","pron":"ioo UEL-kam","note":"Más relajado: \"No worries\"","alt":["You are welcome","No worries","No problem"],"id":"u01-08"},{"k":"S","es":"Perdón / Lo siento","en":"Sorry","pron":"SO-ri","note":"Lo vas a usar todo el tiempo","alt":[],"id":"u01-09"},{"k":"S","es":"Disculpe / Con permiso","en":"Excuse me","pron":"iks-KIUUZ mi","note":"Para pasar entre las mesas o llamar la atención","alt":[],"id":"u01-10"},{"k":"S","es":"Por supuesto","en":"Certainly","pron":"SEE-tn-li","note":"Más elegante que \"yes\". También: \"Of course\"","alt":["Of course","Sure"],"id":"u01-11"},{"k":"S","es":"Un momento, por favor","en":"Just a moment, please","pron":"yast a MOU-ment, PLIIZ","note":"","alt":["One moment, please","Just a moment"],"id":"u01-12"},{"k":"H","es":"Hola, ¿qué tal? (saludo)","en":"You alright?","pron":"iu ool-RAIT","note":"Es un saludo: no te preguntan si estás bien","alt":["Are you alright?"],"id":"u01-13"},{"k":"S","es":"Bien, gracias, ¿y usted?","en":"Fine, thanks, and you?","pron":"FAIN, ZANKS, and IU","note":"","alt":["Good, thanks, and you?"],"id":"u01-14"},{"k":"H","es":"Gracias (informal)","en":"Cheers","pron":"CHIAZ","note":"Los británicos lo usan para decir gracias y para brindar","alt":[],"id":"u01-15"},{"k":"S","es":"¡Que disfruten!","en":"Enjoy your meal!","pron":"en-YOI ioo MIIL","note":"","alt":["Enjoy!","Enjoy your meal"],"id":"u01-16"},{"k":"S","es":"¡Que tengan una linda noche!","en":"Have a lovely evening!","pron":"jav a LAV-li IIV-ning","note":"\"Lovely\" es una palabra súper británica","alt":["Have a nice evening"],"id":"u01-17"}],"dialogs":[{"en":"You alright?","es":"Hola, ¿qué tal?","ok":"Yes, thanks! And you?","bad":["No, I'm sick.","Sorry, I'm not alright."],"why":"\"You alright?\" es un saludo británico. Respondé con otro saludo.","id":"u01-d1"},{"en":"Cheers, mate!","es":"¡Gracias, amigo!","ok":"You're welcome!","bad":["Cheers? I'm not drinking.","Sorry, I don't know your mate."],"why":"\"Cheers\" también significa \"gracias\".","id":"u01-d2"},{"en":"Good evening!","es":"¡Buenas noches!","ok":"Good evening! Welcome.","bad":["Good night!","Good morning!"],"why":"Al llegar se dice \"Good evening\". \"Good night\" es para despedirse.","id":"u01-d3"},{"en":"Thank you very much!","es":"¡Muchas gracias!","ok":"You're welcome. Enjoy!","bad":["Sorry.","Excuse me."],"why":"A un \"thank you\" se responde \"You're welcome\" o \"No worries\".","id":"u01-d4"}]},{"id":"u02","title":"Cuando no entendés","icon":"🆘","desc":"Tu salvavidas: pedir que repitan y confirmar","tips":["Nunca digas \"yes\" si no entendiste: es el error más común y termina en pedidos equivocados.","Pedir que repitan es normal y profesional. A los clientes les cae bien.","Repetí el pedido para confirmar: \"Just to confirm: ...\""],"items":[{"k":"S","es":"Perdón, ¿puede repetirlo?","en":"Sorry, could you repeat that?","pron":"SO-ri, kud iu ri-PIIT dat","note":"\"Pardon?\" también es educado","alt":["Sorry, can you repeat that?","Could you repeat that, please?","Sorry, could you repeat that, please?","Pardon?"],"id":"u02-01"},{"k":"S","es":"¿Puede hablar un poco más despacio?","en":"Could you speak a bit more slowly?","pron":"kud iu SPIIK a BIT moo SLOU-li","note":"","alt":["Could you speak more slowly, please?","Could you speak a bit more slowly, please?","Can you speak more slowly?"],"id":"u02-02"},{"k":"S","es":"Perdón, mi inglés no es perfecto","en":"Sorry, my English isn't perfect","pron":"SO-ri, mai ING-lish IZ-nt PEE-fekt","note":"","alt":["Sorry, my English is not perfect"],"id":"u02-03"},{"k":"S","es":"¿Me lo señala en la carta?","en":"Could you point to it on the menu?","pron":"kud iu POINT tu it on da ME-niu","note":"Salvavidas cuando no entendés un plato","alt":["Can you point to it on the menu?"],"id":"u02-04"},{"k":"S","es":"¿Se refiere a...?","en":"Do you mean...?","pron":"du iu MIIN","note":"","alt":[],"id":"u02-05"},{"k":"S","es":"Para confirmar: dos cervezas y un agua","en":"Just to confirm: two beers and a water","pron":"YAST tu kon-FEEM: TUU BIAZ and a UOO-ta","note":"","alt":["Just to confirm, two beers and a water"],"id":"u02-06"},{"k":"S","es":"Llamo a un compañero que le puede ayudar","en":"I'll get a colleague who can help you","pron":"ail GUET a KO-liig juu kan JELP iu","note":"","alt":["I will get a colleague who can help you","I'll get a colleague to help you"],"id":"u02-07"},{"k":"S","es":"Un momento, ahora vuelvo","en":"One moment, I'll be right back","pron":"UAN MOU-ment, ail bi RAIT BAK","note":"","alt":["One moment, I will be right back","Just a moment, I'll be right back"],"id":"u02-08"},{"k":"H","es":"¿Habla inglés?","en":"Do you speak English?","pron":"du iu SPIIK ING-lish","note":"","alt":[],"id":"u02-09"},{"k":"S","es":"Sí, un poco","en":"Yes, a little","pron":"IES, a LI-tl","note":"","alt":["Yes, a bit"],"id":"u02-10"},{"k":"S","es":"Deme un momento","en":"Bear with me a moment","pron":"BEA uiz mi a MOU-ment","note":"Muy británico y amable para pedir un momento","alt":["Bear with me"],"id":"u02-11"}],"dialogs":[{"en":"Could we get a bottle of the house red and some tap water?","es":"¿Nos trae una botella del tinto de la casa y agua del grifo?","ok":"Just to confirm: a bottle of house red and tap water?","bad":["Yes, one moment.","Sorry, we've run out of water."],"why":"Repetir el pedido evita errores.","id":"u02-d1"},{"en":"Do you speak English?","es":"¿Habla inglés?","ok":"Yes, a little. How can I help?","bad":["No, thank you.","Yes, I'm English."],"why":"Contestá con honestidad y ofrecé ayuda.","id":"u02-d2"},{"en":"I'd like the, erm... the thing with the fish in the sauce.","es":"Quiero el, eh... eso con el pescado en salsa.","ok":"Could you point to it on the menu?","bad":["Yes, the fish.","Sorry, no fish."],"why":"Cuando no estás seguro, pedí que lo señale en la carta.","id":"u02-d3"},{"en":"Is the soup homemade?","es":"¿La sopa es casera?","ok":"Let me check for you. Bear with me.","bad":["Yes, I'm home.","Soup is soup."],"why":"Si no sabés la respuesta, decí que lo averiguás.","id":"u02-d4"}]},{"id":"u03","title":"Recibir y sentar","icon":"🚪","desc":"Dar la bienvenida, reservas y mesas","tips":["\"Have you booked?\" y \"Do you have a booking?\" son las formas británicas de preguntar por la reserva.","\"I'm afraid...\" sirve para dar una mala noticia con educación.","\"Have you got...?\" = \"¿Tienen...?\""],"items":[{"k":"S","es":"¿Para cuántos es la mesa?","en":"How many is it for?","pron":"JAU ME-ni iz it FOO","note":"También: \"How many of you are there?\"","alt":["How many of you are there?","How many people?","Table for how many?"],"id":"u03-01"},{"k":"S","es":"¿Mesa para dos?","en":"Table for two?","pron":"TEI-bl fa TUU","note":"","alt":["A table for two?"],"id":"u03-02"},{"k":"S","es":"¿Tienen reserva?","en":"Have you booked?","pron":"jav iu BUKT","note":"Muy británico. También: \"Do you have a booking?\"","alt":["Do you have a booking?","Do you have a reservation?"],"id":"u03-03"},{"k":"S","es":"¿A qué nombre está la reserva?","en":"What name is it under?","pron":"uot NEIM iz it AN-da","note":"","alt":["What name is the booking under?"],"id":"u03-04"},{"k":"S","es":"Síganme, por favor","en":"Follow me, please","pron":"FO-lou mi, PLIIZ","note":"También: \"This way, please\"","alt":["This way, please","Follow me"],"id":"u03-05"},{"k":"S","es":"Aquí tienen su mesa","en":"Here's your table","pron":"JIAZ ioo TEI-bl","note":"","alt":["Here is your table"],"id":"u03-06"},{"k":"S","es":"¿Prefieren dentro o en la terraza?","en":"Inside or on the terrace?","pron":"in-SAID or on da TE-ras","note":"","alt":["Would you like to sit inside or on the terrace?"],"id":"u03-07"},{"k":"S","es":"Lo siento, estamos completos","en":"I'm afraid we're fully booked","pron":"aim a-FREID uia FU-li BUKT","note":"\"I'm afraid...\" = forma educada de dar una mala noticia","alt":["I am afraid we are fully booked","Sorry, we're fully booked"],"id":"u03-08"},{"k":"S","es":"Hay unos quince minutos de espera","en":"There's about a fifteen-minute wait","pron":"DEAZ a-BAUT a fif-TIIN MI-nit UEIT","note":"","alt":["There is about a fifteen minute wait"],"id":"u03-09"},{"k":"S","es":"¿Quieren esperar en la barra?","en":"Would you like to wait at the bar?","pron":"uud iu laik tu UEIT at da BAA","note":"","alt":[],"id":"u03-10"},{"k":"S","es":"Disculpen, esa mesa está reservada","en":"Sorry, that table is reserved","pron":"SO-ri, dat TEI-bl iz ri-ZEEVD","note":"","alt":["Sorry, that table's reserved"],"id":"u03-11"},{"k":"S","es":"¿Le guardo el abrigo?","en":"Can I take your coat?","pron":"kan ai TEIK ioo KOUT","note":"Con la nieve, todos llegan con abrigo","alt":["May I take your coat?"],"id":"u03-12"},{"k":"S","es":"Aquí tienen la carta","en":"Here's the menu","pron":"JIAZ da ME-niu","note":"","alt":["Here is the menu","Here are the menus"],"id":"u03-13"},{"k":"S","es":"Hoy los atiendo yo","en":"I'll be looking after you today","pron":"ail bi LU-king AAF-ta iu tu-DEI","note":"Frase británica para presentarte como su camarero","alt":["I will be looking after you today","I'll be looking after you tonight"],"id":"u03-14"},{"k":"H","es":"¿Tienen mesa para cuatro?","en":"Have you got a table for four?","pron":"jav iu GOT a TEI-bl fa FOO","note":"\"Have you got...?\" = \"¿Tienen...?\"","alt":[],"id":"u03-15"},{"k":"H","es":"Tenemos reserva a nombre de Smith","en":"We've got a booking under Smith","pron":"uiv GOT a BU-king AN-da SMIZ","note":"","alt":["We have got a booking under Smith","We have a booking under Smith"],"id":"u03-16"},{"k":"H","es":"¿Podemos sentarnos fuera?","en":"Can we sit outside?","pron":"kan ui SIT aut-SAID","note":"","alt":["Could we sit outside?"],"id":"u03-17"}],"dialogs":[{"en":"Hi, have you got a table for two?","es":"Hola, ¿tienen mesa para dos?","ok":"Of course. Have you booked?","bad":["Yes, I'm two.","Two euros, please."],"why":"Confirmá y preguntá por la reserva.","id":"u03-d1"},{"en":"We've got a booking under Smith.","es":"Tenemos reserva a nombre de Smith.","ok":"Lovely. Follow me, please.","bad":["Sorry, we've run out of Smith.","How would you like your steak?"],"why":"Encontrás la reserva y los acompañás a la mesa.","id":"u03-d2"},{"en":"Can we sit outside?","es":"¿Podemos sentarnos fuera?","ok":"Of course. Follow me to the terrace.","bad":["It's on the house.","With chips or salad?"],"why":"","id":"u03-d3"},{"en":"Have you got a table for six tonight?","es":"¿Tienen mesa para seis esta noche?","ok":"I'm afraid we're fully booked tonight.","bad":["Yes, it's fully booked, enjoy!","Six is a lot."],"why":"\"I'm afraid...\" es la forma educada de decir que no.","id":"u03-d4"}]},{"id":"u04","title":"Bebidas","icon":"🍺","desc":"Agua, vino, cerveza y copas al estilo británico","tips":["\"Lemonade\" en UK es una gaseosa tipo Sprite, no limonada casera.","Una pinta son 568 ml. \"A half\" es media pinta.","\"Draught\" (cerveza de barril) se pronuncia DRAAFT.","El agua del grifo (\"tap water\") es gratis y la piden mucho."],"items":[{"k":"S","es":"¿Les traigo algo para tomar?","en":"Can I get you something to drink?","pron":"kan ai GUE-chu SAM-zing tu DRINK","note":"","alt":["Can I get you anything to drink?","What can I get you to drink?","Can I get you a drink?"],"id":"u04-01"},{"k":"S","es":"¿Agua con gas o sin gas?","en":"Still or sparkling?","pron":"STIL or SPAA-kling","note":"No digas \"estill\": la S va pegada a la T","alt":["Sparkling or still?"],"id":"u04-02"},{"k":"W","es":"Agua del grifo","en":"Tap water","pron":"TAP uoo-ta","note":"La piden mucho y es gratis","alt":[],"id":"u04-03"},{"k":"S","es":"¿Una copa o una botella?","en":"A glass or a bottle?","pron":"a GLAAS or a BO-tl","note":"","alt":["Glass or bottle?"],"id":"u04-04"},{"k":"S","es":"¿Tinto, blanco o rosado?","en":"Red, white or rosé?","pron":"RED, UAIT or ROU-zei","note":"","alt":["Red, white or rose?"],"id":"u04-05"},{"k":"S","es":"¿Copa grande o pequeña?","en":"Large or small glass?","pron":"LAACH or SMOOL glaas","note":"","alt":["Large or small?"],"id":"u04-06"},{"k":"H","es":"¿Nos trae la carta de vinos?","en":"Could we have the wine list?","pron":"kud ui jav da UAIN list","note":"","alt":["Can we have the wine list?","Could we see the wine list?"],"id":"u04-07"},{"k":"S","es":"¿De barril o de botella?","en":"Draught or bottled?","pron":"DRAAFT or BO-tld","note":"\"Draught\" se pronuncia igual que \"draft\"","alt":["Draft or bottled?"],"id":"u04-08"},{"k":"H","es":"Una pinta y media pinta","en":"A pint and a half","pron":"a PAINT and a JAAF","note":"\"A pint\" = una pinta (568 ml). \"A half\" = media pinta","alt":[],"id":"u04-09"},{"k":"W","es":"Cerveza rubia","en":"Lager","pron":"LAA-ga","note":"La cerveza normal. \"Ale\" o \"bitter\" son más oscuras","alt":[],"id":"u04-10"},{"k":"S","es":"¿Con hielo y limón?","en":"Ice and a slice?","pron":"AIS and a SLAIS","note":"Clásico británico para gin-tonic y refrescos","alt":["With ice and lemon?"],"id":"u04-11"},{"k":"S","es":"¿Simple o doble?","en":"Single or double?","pron":"SIN-gl or DA-bl","note":"Para whisky, gin, vodka...","alt":[],"id":"u04-12"},{"k":"H","es":"Un gin-tonic","en":"A G and T","pron":"a YII and TII","note":"Así lo piden: \"A G&T, please\"","alt":["A gin and tonic","A G&T"],"id":"u04-13"},{"k":"H","es":"Solo, sin hielo","en":"Neat","pron":"NIIT","note":"\"On the rocks\" = con hielo","alt":["Neat, no ice"],"id":"u04-14"},{"k":"W","es":"Gaseosa tipo Sprite","en":"Lemonade","pron":"le-mo-NEID","note":"¡Ojo! En UK no es limonada casera","alt":[],"id":"u04-15"},{"k":"W","es":"Refresco","en":"Soft drink","pron":"SOFT drink","note":"","alt":["Fizzy drink"],"id":"u04-16"},{"k":"S","es":"¿Otra de lo mismo?","en":"Same again?","pron":"SEIM a-GUEN","note":"Muy británico para preguntar si repiten bebida","alt":["The same again?"],"id":"u04-17"},{"k":"W","es":"Vino caliente","en":"Mulled wine","pron":"MALD UAIN","note":"Típico del invierno y del après-ski","alt":[],"id":"u04-18"},{"k":"W","es":"Chocolate caliente","en":"Hot chocolate","pron":"JOT CHOK-lat","note":"","alt":[],"id":"u04-19"},{"k":"H","es":"Solo agua del grifo y media pinta, amigo","en":"Just tap water and a half, mate","pron":"yast TAP uoo-ta and a JAAF, MEIT","note":"Así habla un cliente británico con prisa","alt":["Just tap water and a half"],"id":"u04-20"}],"dialogs":[{"en":"Could I get a pint of lager, please?","es":"¿Me pone una pinta de rubia?","ok":"Of course. Anything else?","bad":["Still or sparkling?","How would you like your steak?"],"why":"","id":"u04-d1"},{"en":"Just tap water for me, please.","es":"Para mí solo agua del grifo.","ok":"No problem, I'll bring it straight away.","bad":["Red or white?","That's twelve euros."],"why":"El agua del grifo es gratis.","id":"u04-d2"},{"en":"A large glass of red, please.","es":"Una copa grande de tinto, por favor.","ok":"Certainly. The house red?","bad":["Ice and a slice?","Single or double?"],"why":"","id":"u04-d3"},{"en":"A G and T, please.","es":"Un gin-tonic, por favor.","ok":"Of course. Ice and a slice?","bad":["Sorry, we don't have tea.","A pint or a half?"],"why":"\"G and T\" = gin-tonic, no tiene nada que ver con \"tea\".","id":"u04-d4"},{"en":"Same again, please!","es":"¡Otra ronda de lo mismo!","ok":"Lovely, I'll bring them right over.","bad":["Sorry, again what?","Have you booked?"],"why":"\"Same again\" = repetir lo que estaban tomando.","id":"u04-d5"}]},{"id":"u05","title":"Tomar el pedido","icon":"📝","desc":"Entrantes, principales, el punto de la carne","tips":["\"Starter\" = entrante, \"main\" = principal, \"sides\" = guarniciones.","\"Chips\" en UK = patatas fritas del plato.","Punto de la carne: rare, medium rare, medium, medium well, well done.","La L de \"salmon\" no se pronuncia: SA-mon."],"items":[{"k":"S","es":"¿Están listos para pedir?","en":"Are you ready to order?","pron":"aa iu RE-di tu OO-da","note":"","alt":["Are you ready to order now?"],"id":"u05-01"},{"k":"S","es":"¿Necesitan unos minutos más?","en":"Would you like a few more minutes?","pron":"uud iu laik a FIU moo MI-nits","note":"","alt":["Do you need a few more minutes?"],"id":"u05-02"},{"k":"S","es":"¿Qué les traigo?","en":"What can I get you?","pron":"UOT kan ai GUE-chu","note":"","alt":["What can I get for you?"],"id":"u05-03"},{"k":"S","es":"¿Quieren algo de entrante?","en":"Would you like a starter?","pron":"uud iu laik a STAA-ta","note":"En EE. UU. dicen \"appetizer\"","alt":["Would you like any starters?"],"id":"u05-04"},{"k":"S","es":"¿Y de principal?","en":"And for your main?","pron":"and fo ioo MEIN","note":"","alt":["And for your main course?"],"id":"u05-05"},{"k":"S","es":"¿Algún acompañamiento?","en":"Any sides?","pron":"E-ni SAIDZ","note":"","alt":["Would you like any sides?"],"id":"u05-06"},{"k":"S","es":"¿Cómo quiere la carne?","en":"How would you like your steak?","pron":"JAU uud iu laik ioo STEIK","note":"","alt":["How would you like it cooked?","How would you like your steak cooked?"],"id":"u05-07"},{"k":"W","es":"Poco hecha","en":"Rare","pron":"REA","note":"","alt":[],"id":"u05-08"},{"k":"W","es":"Al punto menos","en":"Medium rare","pron":"MII-dium REA","note":"","alt":[],"id":"u05-09"},{"k":"W","es":"Al punto","en":"Medium","pron":"MII-dium","note":"","alt":[],"id":"u05-10"},{"k":"W","es":"Muy hecha","en":"Well done","pron":"uel DAN","note":"","alt":[],"id":"u05-11"},{"k":"S","es":"¿Con patatas fritas o ensalada?","en":"With chips or salad?","pron":"uiz CHIPS or SA-lad","note":"\"Chips\" = patatas fritas en UK","alt":["Chips or salad?"],"id":"u05-12"},{"k":"S","es":"¿Algo más?","en":"Anything else?","pron":"E-ni-zing ELS","note":"","alt":[],"id":"u05-13"},{"k":"S","es":"Le repito el pedido","en":"Let me read that back to you","pron":"let mi RIID dat BAK tu iu","note":"","alt":["Let me repeat your order"],"id":"u05-14"},{"k":"S","es":"Lo siento, se nos acabó el salmón","en":"Sorry, we've run out of salmon","pron":"SO-ri, uiv RAN AUT ov SA-mon","note":"\"We've run out of...\" = se nos acabó...","alt":["Sorry, we have run out of salmon","I'm afraid we've run out of salmon"],"id":"u05-15"},{"k":"S","es":"El plato del día es...","en":"Today's special is...","pron":"tu-DEIZ SPE-shl iz","note":"","alt":["The special today is"],"id":"u05-16"},{"k":"S","es":"Le recomiendo el cordero","en":"I'd recommend the lamb","pron":"aid re-ko-MEND da LAM","note":"La B de \"lamb\" no suena","alt":["I would recommend the lamb","I recommend the lamb"],"id":"u05-17"},{"k":"S","es":"Viene con verduras","en":"It comes with vegetables","pron":"it KAMZ uiz VECH-ta-blz","note":"","alt":["It's served with vegetables","It comes with veg"],"id":"u05-18"},{"k":"H","es":"Para mí, el salmón","en":"I'll have the salmon","pron":"ail JAV da SA-mon","note":"","alt":["I will have the salmon"],"id":"u05-19"},{"k":"H","es":"¿Me pone el filete?","en":"Could I get the steak?","pron":"kud ai GUET da STEIK","note":"\"Could I get / Can I have...\" = así piden","alt":["Can I have the steak?","Could I have the steak?"],"id":"u05-20"},{"k":"H","es":"Todavía estamos decidiendo","en":"We're still deciding","pron":"uia STIL di-SAI-ding","note":"","alt":["We are still deciding"],"id":"u05-21"},{"k":"H","es":"¿Qué me recomienda?","en":"What would you recommend?","pron":"uot uud iu re-ko-MEND","note":"","alt":["What do you recommend?"],"id":"u05-22"},{"k":"H","es":"Me da igual (elegí vos)","en":"I'm easy","pron":"aim II-zi","note":"No tiene preferencia","alt":[],"id":"u05-23"},{"k":"H","es":"¿Me lo pone sin cebolla?","en":"Could I have it without onions?","pron":"kud ai jav it ui-DAUT A-nians","note":"","alt":["Can I have it without onions?"],"id":"u05-24"}],"dialogs":[{"en":"What would you recommend?","es":"¿Qué me recomienda?","ok":"I'd recommend the lamb. It's a local speciality.","bad":["Yes, please.","I'm afraid we're fully booked."],"why":"","id":"u05-d1"},{"en":"Could I have it without onions?","es":"¿Me lo pone sin cebolla?","ok":"Of course, I'll let the kitchen know.","bad":["It's a bit spicy.","Keep the change."],"why":"","id":"u05-d2"},{"en":"We're still deciding.","es":"Todavía estamos decidiendo.","ok":"No problem, I'll come back in a few minutes.","bad":["Lovely, enjoy your meal!","Here's your bill."],"why":"","id":"u05-d3"},{"en":"I'll have the steak, please.","es":"Para mí el filete.","ok":"How would you like it cooked?","bad":["Still or sparkling?","Have you booked?"],"why":"Con la carne, siempre preguntá el punto.","id":"u05-d4"},{"en":"Medium rare, with chips.","es":"Al punto menos, con patatas fritas.","ok":"Lovely. Anything else?","bad":["Sorry, we don't have crisps.","Rare or well done?"],"why":"\"Chips\" en UK son las patatas fritas del plato.","id":"u05-d5"}]},{"id":"u06","title":"La carta y los platos","icon":"🍽️","desc":"Describir platos, ingredientes y cómo se cocinan","tips":["\"Quite\" en inglés británico significa \"bastante\".","UK: \"speciality\". EE. UU.: \"specialty\".","\"Prawns\" = langostinos o gambas (en EE. UU., \"shrimp\")."],"items":[{"k":"S","es":"Es casero","en":"It's homemade","pron":"its joum-MEID","note":"","alt":["It is homemade"],"id":"u06-01"},{"k":"S","es":"Es un poco picante","en":"It's a bit spicy","pron":"its a BIT SPAI-si","note":"","alt":["It is a bit spicy"],"id":"u06-02"},{"k":"S","es":"Es vegetariano","en":"It's vegetarian","pron":"its ve-ye-TEA-rian","note":"","alt":["It is vegetarian"],"id":"u06-03"},{"k":"S","es":"Es una especialidad de la zona","en":"It's a local speciality","pron":"its a LOU-kl spe-shi-A-li-ti","note":"","alt":["It is a local speciality","It's a local specialty"],"id":"u06-04"},{"k":"S","es":"Es para compartir","en":"It's a sharing plate","pron":"its a SHEA-ring PLEIT","note":"","alt":["It is for sharing","It's for sharing"],"id":"u06-05"},{"k":"S","es":"Es bastante contundente","en":"It's quite filling","pron":"its KUAIT FI-ling","note":"","alt":["It is quite filling"],"id":"u06-06"},{"k":"S","es":"Cuidado, el plato quema","en":"Careful, the plate's very hot","pron":"KEA-ful, da PLEITS VE-ri JOT","note":"Muy británico: \"Mind, the plate's hot\"","alt":["Careful, the plate is very hot","Mind, the plate is hot"],"id":"u06-07"},{"k":"W","es":"A la plancha / a la parrilla","en":"Grilled","pron":"GRILD","note":"","alt":[],"id":"u06-08"},{"k":"W","es":"Frito","en":"Fried","pron":"FRAID","note":"","alt":[],"id":"u06-09"},{"k":"W","es":"Asado al horno","en":"Roasted","pron":"ROUS-tid","note":"\"Baked\" para pan, pasteles y patatas","alt":["Roast"],"id":"u06-10"},{"k":"W","es":"Al vapor","en":"Steamed","pron":"STIIMD","note":"","alt":[],"id":"u06-11"},{"k":"W","es":"Guiso / estofado","en":"Stew","pron":"STIU","note":"","alt":[],"id":"u06-12"},{"k":"W","es":"Pescado del día","en":"Fish of the day","pron":"FISH ov da DEI","note":"","alt":[],"id":"u06-13"},{"k":"W","es":"Marisco","en":"Seafood","pron":"SII-fuud","note":"","alt":[],"id":"u06-14"},{"k":"W","es":"Langostinos / gambas","en":"Prawns","pron":"PROONZ","note":"En EE. UU.: \"shrimp\"","alt":[],"id":"u06-15"},{"k":"W","es":"Cordero","en":"Lamb","pron":"LAM","note":"La B no suena","alt":[],"id":"u06-16"},{"k":"W","es":"Ternera","en":"Beef","pron":"BIIF","note":"","alt":[],"id":"u06-17"},{"k":"W","es":"Cerdo","en":"Pork","pron":"POOK","note":"","alt":[],"id":"u06-18"},{"k":"W","es":"Pollo","en":"Chicken","pron":"CHI-kin","note":"","alt":[],"id":"u06-19"},{"k":"W","es":"Setas / champiñones","en":"Mushrooms","pron":"MASH-ruumz","note":"","alt":[],"id":"u06-20"},{"k":"W","es":"Bien frío (bebida)","en":"Chilled","pron":"CHILD","note":"Con i corta. \"A chilled glass of white\"","alt":[],"id":"u06-21"},{"k":"W","es":"Templado","en":"Warm","pron":"UOOM","note":"","alt":[],"id":"u06-22"},{"k":"H","es":"¿Qué es esto exactamente?","en":"What is this exactly?","pron":"uot IZ dis ig-ZAKT-li","note":"","alt":["What's this exactly?"],"id":"u06-23"},{"k":"H","es":"¿Es muy picante?","en":"Is it very spicy?","pron":"iz it VE-ri SPAI-si","note":"","alt":[],"id":"u06-24"}],"dialogs":[{"en":"What's the fish of the day?","es":"¿Cuál es el pescado del día?","ok":"Today it's sea bass, grilled with vegetables.","bad":["It's a sharing plate.","Yes, it's fish."],"why":"\"Sea bass\" = lubina.","id":"u06-d1"},{"en":"Is the curry very spicy?","es":"¿El curry es muy picante?","ok":"It's a bit spicy, but not too hot.","bad":["It's homemade.","It's very cold."],"why":"","id":"u06-d2"},{"en":"What's this dish exactly?","es":"¿Qué es este plato exactamente?","ok":"It's a local speciality: potatoes, cabbage and bacon.","bad":["It's on the house.","I'm easy."],"why":"Si no sabés describirlo, decí los ingredientes principales.","id":"u06-d3"},{"en":"Is the burger big?","es":"¿La hamburguesa es grande?","ok":"Yes, it's quite filling.","bad":["Yes, it's quite cold.","Yes, it's a starter."],"why":"\"Quite filling\" = bastante contundente.","id":"u06-d4"}]},{"id":"u07","title":"Alérgenos","icon":"⚠️","desc":"Los 14 alérgenos y cómo responder sin riesgos","tips":["Con alergias nunca adivines: siempre \"Let me check with the kitchen\".","Estos son los 14 alérgenos obligatorios en Europa y en UK.","UK escribe \"coeliac\", \"soya\" y \"sulphites\"."],"items":[{"k":"S","es":"¿Tienen alguna alergia o necesidad alimentaria?","en":"Do you have any allergies or dietary requirements?","pron":"du iu jav E-ni A-la-yiz or DAI-a-tri ri-KUAIA-ments","note":"La pregunta estándar en UK","alt":["Do you have any allergies?","Any allergies or dietary requirements?"],"id":"u07-01"},{"k":"S","es":"Déjeme consultar con la cocina","en":"Let me check with the kitchen","pron":"let mi CHEK uiz da KI-chin","note":"","alt":["I'll check with the kitchen"],"id":"u07-02"},{"k":"S","es":"Le aviso al chef","en":"I'll let the chef know","pron":"ail let da SHEF NOU","note":"","alt":["I will let the chef know","I'll tell the chef"],"id":"u07-03"},{"k":"S","es":"No lleva frutos secos","en":"It doesn't contain any nuts","pron":"it DA-znt kon-TEIN E-ni NATS","note":"","alt":["It does not contain any nuts","It has no nuts","There are no nuts in it"],"id":"u07-04"},{"k":"S","es":"Puede contener trazas de frutos secos","en":"It may contain traces of nuts","pron":"it MEI kon-TEIN TREI-siz ov NATS","note":"","alt":[],"id":"u07-05"},{"k":"S","es":"Se lo podemos hacer sin queso","en":"We can make it without cheese","pron":"ui kan MEIK it ui-DAUT CHIIZ","note":"","alt":["We can do it without cheese"],"id":"u07-06"},{"k":"S","es":"Tenemos opciones sin gluten","en":"We have gluten-free options","pron":"ui jav GLUU-tn frii OP-shnz","note":"","alt":["We've got gluten-free options","We have gluten free options"],"id":"u07-07"},{"k":"S","es":"La cerveza lleva gluten","en":"Beer contains gluten","pron":"BIA kon-TEINZ GLUU-tn","note":"","alt":["Beer has gluten"],"id":"u07-08"},{"k":"S","es":"El vino tiene sulfitos","en":"Wine contains sulphites","pron":"UAIN kon-TEINZ SAL-faits","note":"","alt":["Wine has sulphites","Wine contains sulfites"],"id":"u07-09"},{"k":"H","es":"Soy celíaco","en":"I'm coeliac","pron":"aim SII-li-ak","note":"UK escribe \"coeliac\"; EE. UU., \"celiac\"","alt":["I am coeliac","I'm celiac"],"id":"u07-10"},{"k":"H","es":"Soy alérgico a los frutos secos","en":"I'm allergic to nuts","pron":"aim a-LEE-yik tu NATS","note":"","alt":["I am allergic to nuts"],"id":"u07-11"},{"k":"H","es":"Tengo intolerancia a la lactosa","en":"I'm lactose intolerant","pron":"aim LAK-tous in-TO-la-rant","note":"","alt":["I am lactose intolerant"],"id":"u07-12"},{"k":"H","es":"¿Esto lleva gluten?","en":"Does this have gluten in it?","pron":"daz DIS jav GLUU-tn in it","note":"","alt":["Does this contain gluten?","Is this gluten-free?"],"id":"u07-13"},{"k":"W","es":"Gluten","en":"Gluten","pron":"GLUU-tn","note":"En trigo, cebada y centeno: pan, pasta, cerveza","alt":[],"id":"u07-14"},{"k":"W","es":"Crustáceos","en":"Crustaceans","pron":"kras-TEI-shnz","note":"Gambas, langostinos, cangrejo","alt":[],"id":"u07-15"},{"k":"W","es":"Huevos","en":"Eggs","pron":"EGZ","note":"No olvides la -s final","alt":[],"id":"u07-16"},{"k":"W","es":"Pescado","en":"Fish","pron":"FISH","note":"","alt":[],"id":"u07-17"},{"k":"W","es":"Cacahuetes / maní","en":"Peanuts","pron":"PII-nats","note":"","alt":[],"id":"u07-18"},{"k":"W","es":"Soja","en":"Soya","pron":"SOI-a","note":"EE. UU.: \"soy\"","alt":["Soy"],"id":"u07-19"},{"k":"W","es":"Leche","en":"Milk","pron":"MILK","note":"Lácteos = \"dairy\" (DEA-ri)","alt":[],"id":"u07-20"},{"k":"W","es":"Lácteos","en":"Dairy","pron":"DEA-ri","note":"","alt":[],"id":"u07-21"},{"k":"W","es":"Frutos secos","en":"Tree nuts","pron":"TRII nats","note":"Almendras, nueces, avellanas...","alt":["Nuts"],"id":"u07-22"},{"k":"W","es":"Apio","en":"Celery","pron":"SE-la-ri","note":"","alt":[],"id":"u07-23"},{"k":"W","es":"Mostaza","en":"Mustard","pron":"MAS-tad","note":"","alt":[],"id":"u07-24"},{"k":"W","es":"Sésamo","en":"Sesame","pron":"SE-sa-mi","note":"","alt":[],"id":"u07-25"},{"k":"W","es":"Sulfitos","en":"Sulphites","pron":"SAL-faits","note":"En el vino y la fruta seca","alt":["Sulfites"],"id":"u07-26"},{"k":"W","es":"Altramuces","en":"Lupin","pron":"LUU-pin","note":"","alt":[],"id":"u07-27"},{"k":"W","es":"Moluscos","en":"Molluscs","pron":"MO-lasks","note":"Mejillones, almejas, calamares","alt":[],"id":"u07-28"},{"k":"W","es":"Vegano","en":"Vegan","pron":"VII-gan","note":"","alt":[],"id":"u07-29"}],"dialogs":[{"en":"I'm coeliac. Is the burger gluten-free?","es":"Soy celíaco. ¿La hamburguesa es sin gluten?","ok":"Let me check with the kitchen for you.","bad":["Yes, it has gluten.","Enjoy your meal!"],"why":"Con alergias nunca adivines: consultá siempre.","id":"u07-d1"},{"en":"Does this have nuts in it?","es":"¿Esto lleva frutos secos?","ok":"I'm not sure. Let me check with the chef.","bad":["No worries, mate.","It's a bit spicy."],"why":"","id":"u07-d2"},{"en":"I'm lactose intolerant.","es":"Tengo intolerancia a la lactosa.","ok":"No problem. We can make it without cheese.","bad":["Would you like some milk?","Here's the dessert menu."],"why":"","id":"u07-d3"},{"en":"My son is allergic to eggs.","es":"Mi hijo es alérgico al huevo.","ok":"Thanks for letting me know. I'll tell the chef.","bad":["Eggs are very good.","How would you like your eggs?"],"why":"","id":"u07-d4"},{"en":"I'm allergic to sulphites. Is wine okay?","es":"Soy alérgico a los sulfitos. ¿Puedo tomar vino?","ok":"Wine contains sulphites, so I wouldn't recommend it.","bad":["Yes, wine is fine.","A glass or a bottle?"],"why":"","id":"u07-d5"}]},{"id":"u08","title":"Durante la comida","icon":"🍴","desc":"Servir, preguntar qué tal y retirar platos","tips":["Hacé el \"check-back\" dos minutos después de servir: \"How is everything?\"","\"I'm alright, thanks\" = \"no, gracias\". No significa que esté bien de salud.","Evitá \"Are you still working on that?\": suena americano. Mejor \"Have you finished?\""],"items":[{"k":"S","es":"¿Qué tal todo?","en":"How is everything?","pron":"JAU iz EV-ri-zing","note":"","alt":["How's everything?","Is everything alright?"],"id":"u08-01"},{"k":"S","es":"¿Está todo bien con la comida?","en":"Is everything alright with your meal?","pron":"iz EV-ri-zing ool-RAIT uiz ioo MIIL","note":"","alt":["Is everything okay with your meal?"],"id":"u08-02"},{"k":"S","es":"¿Les traigo algo más?","en":"Can I get you anything else?","pron":"kan ai GUE-chu E-ni-zing ELS","note":"","alt":["Would you like anything else?"],"id":"u08-03"},{"k":"S","es":"¿Otra bebida?","en":"Would you like another drink?","pron":"uud iu laik a-NA-da DRINK","note":"","alt":["Another drink?"],"id":"u08-04"},{"k":"S","es":"¿Puedo retirar los platos?","en":"Can I take your plates?","pron":"kan ai TEIK ioo PLEITS","note":"También: \"Shall I clear these for you?\"","alt":["May I take your plates?","Shall I clear these plates?"],"id":"u08-05"},{"k":"S","es":"¿Terminaron?","en":"Have you finished?","pron":"jav iu FI-nisht","note":"","alt":["Are you finished?"],"id":"u08-06"},{"k":"S","es":"Enseguida se lo traigo","en":"I'll bring it straight away","pron":"ail BRING it STREIT a-UEI","note":"\"Straight away\" = enseguida (muy británico)","alt":["I will bring it straight away","I'll bring it right away"],"id":"u08-07"},{"k":"S","es":"Aquí tiene","en":"Here you go","pron":"JIA iu GOU","note":"","alt":["Here you are"],"id":"u08-08"},{"k":"S","es":"¿Quién pidió el pescado?","en":"Who had the fish?","pron":"JUU jad da FISH","note":"Para repartir los platos","alt":["Who ordered the fish?"],"id":"u08-09"},{"k":"S","es":"Al fondo a la derecha","en":"At the back, on the right","pron":"at da BAK, on da RAIT","note":"","alt":["At the back on the right"],"id":"u08-10"},{"k":"S","es":"Arriba","en":"Upstairs","pron":"ap-STEAZ","note":"Abajo = \"downstairs\"","alt":[],"id":"u08-11"},{"k":"W","es":"Tenedor","en":"Fork","pron":"FOOK","note":"","alt":[],"id":"u08-12"},{"k":"W","es":"Cuchillo","en":"Knife","pron":"NAIF","note":"La K no suena","alt":[],"id":"u08-13"},{"k":"W","es":"Cuchara","en":"Spoon","pron":"SPUUN","note":"","alt":[],"id":"u08-14"},{"k":"W","es":"Servilleta","en":"Napkin","pron":"NAP-kin","note":"","alt":["Serviette"],"id":"u08-15"},{"k":"H","es":"Está buenísimo","en":"This is lovely","pron":"DIS iz LAV-li","note":"","alt":["It's lovely","This is delicious"],"id":"u08-16"},{"k":"H","es":"No, gracias, estoy bien","en":"I'm alright, thanks","pron":"aim ool-RAIT, ZANKS","note":"¡Ojo! Significa \"no, gracias\"","alt":["I am alright, thanks"],"id":"u08-17"},{"k":"H","es":"¿Nos trae más pan?","en":"Could we have some more bread?","pron":"kud ui jav sam MOO BRED","note":"","alt":["Can we have some more bread?"],"id":"u08-18"},{"k":"H","es":"¿Dónde está el baño?","en":"Where's the loo?","pron":"UEAZ da LUU","note":"\"Loo\" = baño (informal). También \"toilets\"","alt":["Where are the toilets?","Where is the toilet?"],"id":"u08-19"},{"k":"H","es":"¿Me trae otro tenedor?","en":"Could I get another fork?","pron":"kud ai GUET a-NA-da FOOK","note":"","alt":["Can I have another fork?"],"id":"u08-20"}],"dialogs":[{"en":"Could we have some more bread?","es":"¿Nos trae más pan?","ok":"Of course, I'll bring it straight away.","bad":["No, it's finished.","Have you booked?"],"why":"","id":"u08-d1"},{"en":"Where's the loo?","es":"¿Dónde está el baño?","ok":"At the back, on the right.","bad":["It's on the house.","I'll have the salmon."],"why":"\"Loo\" = baño.","id":"u08-d2"},{"en":"I'm alright, thanks.","es":"No, gracias.","ok":"Lovely. Just let me know if you need anything.","bad":["Oh no! Do you need a doctor?","Great, I'll bring it."],"why":"\"I'm alright, thanks\" = \"no, gracias\". No está enfermo.","id":"u08-d3"},{"en":"This is lovely!","es":"¡Esto está buenísimo!","ok":"I'm so glad you like it!","bad":["Sorry about that.","Lovely? Who?"],"why":"","id":"u08-d4"},{"en":"Sorry, I dropped my knife.","es":"Perdón, se me cayó el cuchillo.","ok":"No problem, I'll get you a new one.","bad":["Your wife?","It's homemade."],"why":"\"Knife\" = cuchillo (la K no suena).","id":"u08-d5"}]},{"id":"u09","title":"Problemas y quejas","icon":"🙏","desc":"Disculparte y solucionar con calma","tips":["Ante una queja: 1) disculpate, 2) solucioná, 3) avisá al encargado si hace falta.","\"Sort it out\" = solucionarlo.","\"Ages\" = muchísimo tiempo."],"items":[{"k":"S","es":"Lo siento muchísimo","en":"I'm so sorry about that","pron":"aim SOU SO-ri a-BAUT dat","note":"","alt":["I am so sorry about that","I'm really sorry"],"id":"u09-01"},{"k":"S","es":"Lo soluciono enseguida","en":"I'll sort it out straight away","pron":"ail SOOT it AUT streit a-UEI","note":"\"Sort it out\" = solucionarlo","alt":["I will sort it out straight away","I'll sort it out right away"],"id":"u09-02"},{"k":"S","es":"Le traigo otro","en":"Let me get you a new one","pron":"let mi GUE-chu a NIU uan","note":"","alt":["I'll get you a new one"],"id":"u09-03"},{"k":"S","es":"Disculpe la espera","en":"Sorry for the wait","pron":"SO-ri fo da UEIT","note":"","alt":["Sorry to keep you waiting"],"id":"u09-04"},{"k":"S","es":"La cocina está muy llena esta noche","en":"The kitchen is very busy tonight","pron":"da KI-chin iz VE-ri BI-zi tu-NAIT","note":"","alt":["The kitchen's very busy tonight"],"id":"u09-05"},{"k":"S","es":"Llamo al encargado","en":"I'll get the manager","pron":"ail GUET da MA-ni-ya","note":"","alt":["I will get the manager"],"id":"u09-06"},{"k":"S","es":"Invita la casa","en":"It's on the house","pron":"its on da JAUS","note":"","alt":["It is on the house"],"id":"u09-07"},{"k":"H","es":"Esto está frío","en":"This is cold","pron":"DIS iz KOULD","note":"","alt":[],"id":"u09-08"},{"k":"H","es":"Esto no es lo que pedí","en":"This isn't what I ordered","pron":"DIS IZ-nt uot ai OO-dad","note":"","alt":["This is not what I ordered"],"id":"u09-09"},{"k":"H","es":"Llevamos muchísimo esperando","en":"We've been waiting ages","pron":"uiv bin UEI-ting EI-yiz","note":"\"Ages\" = muchísimo tiempo","alt":["We have been waiting ages"],"id":"u09-10"},{"k":"H","es":"Está un poco pasado","en":"It's a bit overcooked","pron":"its a BIT ou-va-KUKT","note":"","alt":["It is a bit overcooked"],"id":"u09-11"},{"k":"H","es":"¿Podría hablar con el encargado?","en":"Could I speak to the manager?","pron":"kud ai SPIIK tu da MA-ni-ya","note":"","alt":["Can I speak to the manager?"],"id":"u09-12"}],"dialogs":[{"en":"This isn't what I ordered.","es":"Esto no es lo que pedí.","ok":"I'm so sorry. What did you order? I'll sort it out.","bad":["Enjoy your meal!","Yes, it is."],"why":"Disculpate y solucioná.","id":"u09-d1"},{"en":"We've been waiting ages for our food.","es":"Llevamos muchísimo esperando la comida.","ok":"I'm really sorry. Let me check with the kitchen right away.","bad":["Ages? We don't have ages.","Would you like a starter?"],"why":"\"Ages\" = muchísimo tiempo.","id":"u09-d2"},{"en":"My steak is a bit overcooked.","es":"Mi filete está un poco pasado.","ok":"Sorry about that. Shall I get you a new one?","bad":["Thank you!","It's well done."],"why":"","id":"u09-d3"},{"en":"This soup is cold.","es":"Esta sopa está fría.","ok":"I'm so sorry, let me heat it up for you.","bad":["Yes, it's a cold day.","Ice and a slice?"],"why":"\"Heat it up\" = calentarlo.","id":"u09-d4"},{"en":"Could I speak to the manager?","es":"¿Podría hablar con el encargado?","ok":"Of course. One moment, I'll get the manager.","bad":["No, sorry.","The manager is busy, bye."],"why":"","id":"u09-d5"}]},{"id":"u10","title":"Postres y café","icon":"🍰","desc":"Cerrar la comida con postre, té y café","tips":["\"Dessert\" (di-ZEET) = postre. \"Desert\" (DE-zat) = desierto.","\"White\" = con leche. \"Black\" = solo.","\"Custard\" es una crema tipo natillas que aman con los postres."],"items":[{"k":"S","es":"¿Quieren ver la carta de postres?","en":"Would you like to see the dessert menu?","pron":"uud iu laik tu SII da di-ZEET ME-niu","note":"","alt":["Would you like the dessert menu?"],"id":"u10-01"},{"k":"S","es":"¿Algún postre o café?","en":"Any desserts or coffees?","pron":"E-ni di-ZEETS or KO-fiz","note":"","alt":[],"id":"u10-02"},{"k":"S","es":"¿Té o café?","en":"Tea or coffee?","pron":"TII or KO-fi","note":"","alt":[],"id":"u10-03"},{"k":"S","es":"¿Cómo lo toma?","en":"How do you take it?","pron":"JAU du iu TEIK it","note":"Pregunta por leche y azúcar","alt":[],"id":"u10-04"},{"k":"S","es":"¿Con nata o con helado?","en":"With cream or ice cream?","pron":"uiz KRIIM or ais KRIIM","note":"","alt":["Cream or ice cream?"],"id":"u10-05"},{"k":"H","es":"Con leche, sin azúcar","en":"White, no sugar","pron":"UAIT, nou SHU-ga","note":"\"White\" = con leche","alt":["White with no sugar"],"id":"u10-06"},{"k":"H","es":"Una taza de té","en":"A cuppa","pron":"a KA-pa","note":"\"Cuppa\" = una taza de té (informal)","alt":["A cup of tea"],"id":"u10-07"},{"k":"W","es":"Café solo","en":"Black coffee","pron":"BLAK KO-fi","note":"","alt":["Espresso"],"id":"u10-08"},{"k":"W","es":"Descafeinado","en":"Decaf","pron":"DII-kaf","note":"","alt":[],"id":"u10-09"},{"k":"W","es":"Café con leche","en":"White coffee","pron":"UAIT KO-fi","note":"También \"latte\" o \"flat white\"","alt":["Latte"],"id":"u10-10"},{"k":"W","es":"Natillas (crema)","en":"Custard","pron":"KAS-tad","note":"","alt":[],"id":"u10-11"},{"k":"W","es":"Tarta de queso","en":"Cheesecake","pron":"CHIIZ-keik","note":"","alt":[],"id":"u10-12"}],"dialogs":[{"en":"Can I get a white coffee?","es":"¿Me pone un café con leche?","ok":"Of course. Any sugar?","bad":["We don't have white coffee.","A glass or a bottle?"],"why":"\"White coffee\" = café con leche.","id":"u10-d1"},{"en":"Just a cuppa, please.","es":"Solo un té, por favor.","ok":"Lovely. How do you take it?","bad":["Sorry, we have no cups.","Red or white?"],"why":"\"A cuppa\" = una taza de té.","id":"u10-d2"},{"en":"No dessert for me, thanks. I'm stuffed.","es":"Sin postre para mí, gracias. Estoy lleno.","ok":"No problem. Can I get you a coffee?","bad":["Stuffed? Like a turkey?","Here's the dessert menu."],"why":"\"I'm stuffed\" = estoy lleno.","id":"u10-d3"}]},{"id":"u11","title":"La cuenta y la despedida","icon":"💳","desc":"Cobrar, cargar a la habitación y despedir","tips":["\"The bill\" = la cuenta (en EE. UU., \"check\").","\"Contactless\" = pago sin contacto.","La P de \"receipt\" no suena: ri-SIIT."],"items":[{"k":"H","es":"¿Nos trae la cuenta?","en":"Could we have the bill, please?","pron":"kud ui jav da BIL, PLIIZ","note":"","alt":["Can we have the bill?","Could we get the bill, please?","The bill, please"],"id":"u11-01"},{"k":"S","es":"Aquí tiene la cuenta","en":"Here's your bill","pron":"JIAZ ioo BIL","note":"","alt":["Here is your bill"],"id":"u11-02"},{"k":"S","es":"¿Pagan juntos o por separado?","en":"Are you paying together or separately?","pron":"aa iu PEI-ing tu-GUE-da or SE-pret-li","note":"","alt":["Together or separately?"],"id":"u11-03"},{"k":"H","es":"¿Podemos dividir la cuenta?","en":"Can we split the bill?","pron":"kan ui SPLIT da BIL","note":"","alt":["Could we split the bill?"],"id":"u11-04"},{"k":"S","es":"¿Con tarjeta o en efectivo?","en":"Card or cash?","pron":"KAAD or KASH","note":"","alt":["Cash or card?"],"id":"u11-05"},{"k":"S","es":"Puede pagar sin contacto","en":"You can pay contactless","pron":"iu kan PEI KON-takt-les","note":"","alt":[],"id":"u11-06"},{"k":"S","es":"Introduzca el PIN, por favor","en":"Please enter your PIN","pron":"PLIIZ EN-ta ioo PIN","note":"","alt":["Enter your PIN, please"],"id":"u11-07"},{"k":"S","es":"¿Lo cargo a la habitación?","en":"Shall I charge it to your room?","pron":"shal ai CHAACH it tu ioo RUUM","note":"Muy común en hoteles","alt":["Shall I put it on your room?","Would you like to charge it to your room?"],"id":"u11-08"},{"k":"S","es":"¿Cuál es su número de habitación?","en":"What's your room number?","pron":"UOTS ioo RUUM NAM-ba","note":"","alt":["What is your room number?"],"id":"u11-09"},{"k":"S","es":"¿Quiere el ticket?","en":"Would you like a receipt?","pron":"uud iu laik a ri-SIIT","note":"La P no suena","alt":["Do you need a receipt?"],"id":"u11-10"},{"k":"H","es":"¿Está incluido el servicio?","en":"Is service included?","pron":"iz SEE-vis in-KLUU-did","note":"","alt":[],"id":"u11-11"},{"k":"S","es":"El servicio no está incluido","en":"Service isn't included","pron":"SEE-vis IZ-nt in-KLUU-did","note":"","alt":["Service is not included"],"id":"u11-12"},{"k":"H","es":"Quédese con el cambio","en":"Keep the change","pron":"KIIP da CHEINCH","note":"","alt":[],"id":"u11-13"},{"k":"S","es":"Son cuarenta y dos euros con cincuenta","en":"That's forty-two euros fifty","pron":"dats FOO-ti TUU IUA-rouz FIF-ti","note":"","alt":["That is forty-two euros fifty","That's 42 euros 50"],"id":"u11-14"},{"k":"S","es":"Gracias por venir","en":"Thanks for coming","pron":"ZANKS fo KA-ming","note":"","alt":["Thank you for coming"],"id":"u11-15"},{"k":"S","es":"Esperamos verlos pronto","en":"Hope to see you again soon","pron":"JOUP tu SII iu a-GUEN SUUN","note":"","alt":["We hope to see you again soon"],"id":"u11-16"},{"k":"S","es":"Cuídense","en":"Take care","pron":"TEIK KEA","note":"","alt":[],"id":"u11-17"},{"k":"H","es":"Estaba todo buenísimo, gracias","en":"That was lovely, thank you","pron":"dat uoz LAV-li, ZANK-iu","note":"","alt":["That was lovely, thanks"],"id":"u11-18"}],"dialogs":[{"en":"Can we split the bill?","es":"¿Podemos dividir la cuenta?","ok":"Of course. How would you like to split it?","bad":["Sorry, the bill is broken.","Medium rare?"],"why":"\"Split the bill\" = dividir la cuenta.","id":"u11-d1"},{"en":"Can I put it on my room?","es":"¿Lo puedo cargar a la habitación?","ok":"Of course. What's your room number?","bad":["Your room is upstairs.","Cash only, sorry."],"why":"","id":"u11-d2"},{"en":"Keep the change.","es":"Quédese con el cambio.","ok":"Thank you very much!","bad":["Here's your change.","Sorry, I can't change it."],"why":"Te está dejando propina.","id":"u11-d3"},{"en":"Is service included?","es":"¿Está incluido el servicio?","ok":"No, service isn't included.","bad":["Yes, it's on the house.","The service is upstairs."],"why":"","id":"u11-d4"},{"en":"That was lovely, thank you!","es":"¡Estaba todo buenísimo, gracias!","ok":"Thank you! Hope to see you again soon.","bad":["Sorry about that.","Have you booked?"],"why":"","id":"u11-d5"}]},{"id":"u12","title":"Hotel y desayuno","icon":"🏨","desc":"Media pensión, buffet y huevos a la británica","tips":["\"Half board\" = media pensión. \"Full board\" = pensión completa.","\"Half seven\" = las siete y media (¡no las seis y media!).","\"Brown bread\" = pan integral."],"items":[{"k":"S","es":"¿Tienen media pensión?","en":"Are you on half board?","pron":"aa iu on JAAF BOOD","note":"\"Full board\" = pensión completa","alt":[],"id":"u12-01"},{"k":"S","es":"El desayuno es de siete y media a diez y media","en":"Breakfast is from half seven to half ten","pron":"BREK-fast iz from JAAF SE-vn tu JAAF TEN","note":"\"Half seven\" = 7:30","alt":["Breakfast is from seven thirty to ten thirty"],"id":"u12-02"},{"k":"S","es":"El buffet está allí","en":"The buffet is over there","pron":"da BU-fei iz OU-va DEA","note":"","alt":["The buffet's over there"],"id":"u12-03"},{"k":"S","es":"Sírvase usted mismo","en":"Help yourself","pron":"JELP ioo-SELF","note":"","alt":["Please help yourself"],"id":"u12-04"},{"k":"S","es":"¿Cómo quiere los huevos?","en":"How would you like your eggs?","pron":"JAU uud iu laik ioo EGZ","note":"","alt":[],"id":"u12-05"},{"k":"S","es":"¿Pan blanco o integral?","en":"White or brown?","pron":"UAIT or BRAUN","note":"\"Brown bread\" = pan integral","alt":["White or brown bread?"],"id":"u12-06"},{"k":"S","es":"¿Quieren más café?","en":"Would you like some more coffee?","pron":"uud iu laik sam MOO KO-fi","note":"","alt":["More coffee?"],"id":"u12-07"},{"k":"W","es":"Huevos revueltos","en":"Scrambled eggs","pron":"SKRAM-bld EGZ","note":"","alt":[],"id":"u12-08"},{"k":"W","es":"Huevos fritos","en":"Fried eggs","pron":"FRAID EGZ","note":"","alt":[],"id":"u12-09"},{"k":"W","es":"Huevos escalfados","en":"Poached eggs","pron":"POUCHT EGZ","note":"","alt":[],"id":"u12-10"},{"k":"W","es":"Huevo pasado por agua","en":"Boiled egg","pron":"BOILD EG","note":"","alt":[],"id":"u12-11"},{"k":"W","es":"Tostada","en":"Toast","pron":"TOUST","note":"","alt":[],"id":"u12-12"},{"k":"W","es":"Desayuno inglés completo","en":"Full English breakfast","pron":"FUL ING-lish BREK-fast","note":"Huevos, bacon, salchichas, alubias, tomate, setas y tostadas","alt":["Full English"],"id":"u12-13"},{"k":"W","es":"Gachas de avena","en":"Porridge","pron":"PO-rich","note":"","alt":[],"id":"u12-14"},{"k":"W","es":"Zumo de naranja","en":"Orange juice","pron":"O-rinch YUUS","note":"","alt":[],"id":"u12-15"},{"k":"H","es":"¿A qué hora cierra el restaurante?","en":"What time does the restaurant close?","pron":"uot TAIM daz da RES-tront KLOUZ","note":"","alt":[],"id":"u12-16"},{"k":"S","es":"Cerramos a las diez y media","en":"We close at half ten","pron":"ui KLOUZ at JAAF TEN","note":"","alt":["We close at ten thirty"],"id":"u12-17"}],"dialogs":[{"en":"What time is breakfast?","es":"¿A qué hora es el desayuno?","ok":"From half seven to half ten.","bad":["At the back, on the right.","Scrambled, please."],"why":"","id":"u12-d1"},{"en":"We're on half board.","es":"Tenemos media pensión.","ok":"Lovely, so dinner is included.","bad":["Sorry, we don't have boards.","Half? Which half?"],"why":"\"Half board\" = media pensión: desayuno y cena incluidos.","id":"u12-d2"},{"en":"Could I have two poached eggs on toast?","es":"¿Me pone dos huevos escalfados sobre tostada?","ok":"Of course. White or brown toast?","bad":["Fried or scrambled?","A pint or a half?"],"why":"","id":"u12-d3"},{"en":"Is the buffet still open?","es":"¿El buffet sigue abierto?","ok":"Yes, until half ten. Help yourself!","bad":["Yes, it's on the house.","No, it's still."],"why":"","id":"u12-d4"}]},{"id":"u13","title":"Charla con el cliente","icon":"⛷️","desc":"Small talk: nieve, esquí y expresiones británicas","tips":["A los británicos les encanta hablar del tiempo y de la nieve.","\"Brilliant\", \"lovely\" y \"spot on\" = todo genial.","\"Knackered\" = agotado. \"Gutted\" = muy decepcionado.","\"Mate\" = amigo o colega. Lo usan con todo el mundo."],"items":[{"k":"S","es":"¿Qué tal el esquí hoy?","en":"How was the skiing today?","pron":"JAU uoz da SKII-ing tu-DEI","note":"","alt":["How was skiing today?"],"id":"u13-01"},{"k":"S","es":"¿Es su primera vez en Andorra?","en":"Is it your first time in Andorra?","pron":"iz it ioo FEEST TAIM in an-DO-ra","note":"","alt":["Is this your first time in Andorra?"],"id":"u13-02"},{"k":"S","es":"¿De dónde son?","en":"Where are you from?","pron":"UEAR aa iu FROM","note":"","alt":[],"id":"u13-03"},{"k":"S","es":"Mañana va a nevar","en":"It's going to snow tomorrow","pron":"its GOU-ing tu SNOU tu-MO-rou","note":"","alt":["It is going to snow tomorrow"],"id":"u13-04"},{"k":"S","es":"Soy argentino, pero vivo en Portugal","en":"I'm from Argentina, but I live in Portugal","pron":"aim from aa-yen-TII-na, bat ai LIV in POO-chu-gl","note":"","alt":["I am from Argentina, but I live in Portugal"],"id":"u13-05"},{"k":"H","es":"La nieve estaba increíble","en":"The snow was amazing","pron":"da SNOU uoz a-MEI-zing","note":"","alt":[],"id":"u13-06"},{"k":"H","es":"Estoy agotado","en":"I'm knackered","pron":"aim NA-kad","note":"Muy británico. La K no suena","alt":["I am knackered"],"id":"u13-07"},{"k":"H","es":"¡Genial!","en":"Brilliant!","pron":"BRIL-iant","note":"Lo usan muchísimo","alt":[],"id":"u13-08"},{"k":"H","es":"¡Perfecto!","en":"Spot on!","pron":"SPOT ON","note":"","alt":[],"id":"u13-09"},{"k":"H","es":"¿Te apetece algo de tomar?","en":"Fancy a drink?","pron":"FAN-si a DRINK","note":"\"Fancy...?\" = ¿te apetece...?","alt":[],"id":"u13-10"},{"k":"H","es":"Amigo / colega","en":"Mate","pron":"MEIT","note":"Lo usan con todo el mundo, también con el camarero","alt":[],"id":"u13-11"},{"k":"H","es":"Qué decepción","en":"I'm gutted","pron":"aim GA-tid","note":"\"Gutted\" = muy decepcionado","alt":["I am gutted"],"id":"u13-12"}],"dialogs":[{"en":"The snow was brilliant today!","es":"¡La nieve estuvo genial hoy!","ok":"That's great! Glad you had a good day.","bad":["Sorry, it's not included.","Brilliant? Like a diamond?"],"why":"","id":"u13-d1"},{"en":"I'm absolutely knackered.","es":"Estoy completamente agotado.","ok":"I bet! Can I get you a drink to relax?","bad":["Do you need a doctor?","Knackered isn't on the menu."],"why":"\"Knackered\" = muy cansado.","id":"u13-d2"},{"en":"Where are you from?","es":"¿De dónde eres?","ok":"I'm from Argentina, but I live in Portugal.","bad":["I'm from the kitchen.","From half seven."],"why":"","id":"u13-d3"},{"en":"The slopes are closed tomorrow. I'm gutted.","es":"Mañana cierran las pistas, qué decepción.","ok":"Oh no, what a shame! Maybe you can try the spa.","bad":["Great news!","Gutted? Like a fish?"],"why":"\"Gutted\" = muy decepcionado.","id":"u13-d4"}]},{"id":"u14","title":"Palabras británicas","icon":"🇬🇧","desc":"Las palabras que cambian entre UK y EE. UU.","tips":["Si un cliente usa la palabra americana, también vale: entendé las dos.","Las más importantes en sala: bill, chips, crisps, starter, toilet, takeaway."],"items":[{"k":"W","es":"La cuenta","en":"Bill","pron":"BIL","note":"EE. UU.: \"check\"","alt":[],"id":"u14-01"},{"k":"W","es":"Patatas fritas (del plato)","en":"Chips","pron":"CHIPS","note":"EE. UU.: \"fries\"","alt":[],"id":"u14-02"},{"k":"W","es":"Patatas fritas de bolsa","en":"Crisps","pron":"KRISPS","note":"EE. UU.: \"chips\"","alt":[],"id":"u14-03"},{"k":"W","es":"Baño","en":"Toilet","pron":"TOI-lat","note":"EE. UU.: \"restroom\". Informal: \"loo\"","alt":["Loo"],"id":"u14-04"},{"k":"W","es":"Entrante","en":"Starter","pron":"STAA-ta","note":"EE. UU.: \"appetizer\"","alt":[],"id":"u14-05"},{"k":"W","es":"Para llevar","en":"Takeaway","pron":"TEIK-a-uei","note":"EE. UU.: \"to go\"","alt":[],"id":"u14-06"},{"k":"W","es":"Cola / fila","en":"Queue","pron":"KIU","note":"EE. UU.: \"line\"","alt":[],"id":"u14-07"},{"k":"W","es":"Ascensor","en":"Lift","pron":"LIFT","note":"EE. UU.: \"elevator\"","alt":[],"id":"u14-08"},{"k":"W","es":"Planta baja","en":"Ground floor","pron":"GRAUND FLOO","note":"EE. UU.: \"first floor\"","alt":[],"id":"u14-09"},{"k":"W","es":"Berenjena","en":"Aubergine","pron":"OU-ba-yiin","note":"EE. UU.: \"eggplant\"","alt":[],"id":"u14-10"},{"k":"W","es":"Calabacín","en":"Courgette","pron":"koo-ZHET","note":"EE. UU.: \"zucchini\"","alt":[],"id":"u14-11"},{"k":"W","es":"Rúcula","en":"Rocket","pron":"RO-kit","note":"EE. UU.: \"arugula\"","alt":[],"id":"u14-12"},{"k":"W","es":"Cilantro","en":"Coriander","pron":"ko-ri-AN-da","note":"EE. UU.: \"cilantro\"","alt":[],"id":"u14-13"},{"k":"W","es":"Patata asada con piel","en":"Jacket potato","pron":"YA-kit pa-TEI-tou","note":"","alt":[],"id":"u14-14"},{"k":"W","es":"Puré de patatas","en":"Mash","pron":"MASH","note":"","alt":["Mashed potatoes"],"id":"u14-15"},{"k":"W","es":"Galleta","en":"Biscuit","pron":"BIS-kit","note":"EE. UU.: \"cookie\"","alt":[],"id":"u14-16"},{"k":"W","es":"Postre (informal)","en":"Pudding","pron":"PU-ding","note":"En UK también significa \"postre\" en general","alt":["Dessert"],"id":"u14-17"}],"dialogs":[{"en":"Can I get some chips with that?","es":"¿Me pone patatas fritas con eso?","ok":"Of course, a side of chips.","bad":["Sorry, we only have crisps.","Chips? We don't sell computers."],"why":"\"Chips\" en UK = patatas fritas.","id":"u14-d1"},{"en":"Where's the lift?","es":"¿Dónde está el ascensor?","ok":"It's just there, on the left.","bad":["Sorry, we don't lift.","It's a bit spicy."],"why":"\"Lift\" = ascensor.","id":"u14-d2"},{"en":"Is there a queue for the toilets?","es":"¿Hay cola para los baños?","ok":"There might be a short one. They're at the back.","bad":["Queue? No, it's free.","Yes, the soup."],"why":"","id":"u14-d3"},{"en":"Could I get this as a takeaway?","es":"¿Me lo pone para llevar?","ok":"Of course, I'll pack it up for you.","bad":["Take away the plate?","It's on the house."],"why":"\"Takeaway\" = para llevar.","id":"u14-d4"}]},{"id":"u15","title":"Teléfono, reservas y horas","icon":"📞","desc":"Reservar por teléfono y decir la hora como un británico","tips":["\"Half seven\" = 7:30, \"quarter past\" = y cuarto, \"quarter to\" = menos cuarto.","Pedí que deletreen el nombre: \"Could you spell that, please?\""],"items":[{"k":"S","es":"Buenas noches, restaurante Naudi, ¿en qué puedo ayudarle?","en":"Good evening, Naudi restaurant, how can I help?","pron":"gud IIV-ning, NAU-di RES-tront, JAU kan ai JELP","note":"Cambiá el nombre por el de tu restaurante","alt":["Good evening, Naudi restaurant, how can I help you?"],"id":"u15-01"},{"k":"S","es":"¿Para cuántas personas?","en":"For how many people?","pron":"fo JAU ME-ni PII-pl","note":"","alt":["How many people?"],"id":"u15-02"},{"k":"S","es":"¿Para qué hora?","en":"For what time?","pron":"fo UOT TAIM","note":"","alt":["What time?"],"id":"u15-03"},{"k":"S","es":"¿Me deja un nombre, por favor?","en":"Could I take a name, please?","pron":"kud ai TEIK a NEIM, PLIIZ","note":"","alt":["Could I have a name, please?"],"id":"u15-04"},{"k":"S","es":"¿Me lo deletrea?","en":"Could you spell that, please?","pron":"kud iu SPEL dat, PLIIZ","note":"","alt":["Can you spell that?"],"id":"u15-05"},{"k":"S","es":"Listo, queda reservado","en":"That's booked for you","pron":"dats BUKT fo iu","note":"","alt":["That is booked for you"],"id":"u15-06"},{"k":"S","es":"¿Le pongo en espera un momento?","en":"Can I put you on hold for a moment?","pron":"kan ai PUT iu on JOULD for a MOU-ment","note":"","alt":["Could I put you on hold?"],"id":"u15-07"},{"k":"S","es":"A las siete y media","en":"At half seven","pron":"at JAAF SE-vn","note":"\"Half seven\" = 7:30","alt":["At half past seven","At seven thirty"],"id":"u15-08"},{"k":"S","es":"A las ocho y cuarto","en":"At quarter past eight","pron":"at KUOO-ta paast EIT","note":"","alt":["At a quarter past eight","At eight fifteen"],"id":"u15-09"},{"k":"S","es":"A las nueve menos cuarto","en":"At quarter to nine","pron":"at KUOO-ta tu NAIN","note":"","alt":["At a quarter to nine","At eight forty-five"],"id":"u15-10"},{"k":"H","es":"Quisiera reservar una mesa para esta noche","en":"I'd like to book a table for tonight","pron":"aid laik tu BUK a TEI-bl fo tu-NAIT","note":"","alt":["I would like to book a table for tonight"],"id":"u15-11"}],"dialogs":[{"en":"Hi, I'd like to book a table for tonight.","es":"Hola, quisiera reservar una mesa para esta noche.","ok":"Of course. For how many people?","bad":["Tonight is full of stars.","Here's your table."],"why":"","id":"u15-d1"},{"en":"It's for four, at half eight.","es":"Es para cuatro, a las ocho y media.","ok":"Lovely. Could I take a name, please?","bad":["Half of eight is four.","At six thirty?"],"why":"\"Half eight\" = 8:30.","id":"u15-d2"},{"en":"The name's Wright. W-R-I-G-H-T.","es":"El nombre es Wright: W-R-I-G-H-T.","ok":"Thank you, Mr Wright. That's booked for you.","bad":["Is it right?","Could you spell that, please?"],"why":"Ya te lo deletreó: confirmá la reserva.","id":"u15-d3"}]}]}</script>
+<script>
+'use strict';
+const APP_VERSION = '2.1';
+const DATA = JSON.parse(document.getElementById('content-data').textContent);
+const KEY = 'inglesSala.v2', OLD_KEY = 'inglesSala.v1';
+const MIN = 60000, HOUR = 3600000, DAY = 86400000, ROLL = 4 * HOUR;
+const COLORS = ['green', 'blue', 'purple', 'orange', 'red'];
+const GOALS = [[10, 'Relajado', '1 lección por día'], [20, 'Normal', '2 lecciones por día'], [30, 'Serio', '3 lecciones por día'], [50, 'Intenso', '5 lecciones por día']];
+const FREEZE_COST = 50, MAX_FREEZES = 2;
+const PRAISE = ['¡Excelente!', '¡Bien hecho!', '¡Genial!', '¡Perfecto!', '¡Correcto!', '¡Así se hace!', '¡Muy bien!', '¡Brilliant!', '¡Lovely!'];
+const KIND = { S: ['🗣️ Lo decís vos', 'green'], H: ['👂 Lo dice el cliente', 'blue'], W: ['📖 Vocabulario', 'purple'] };
+
+/* ============ utilidades ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function dayStart(t = Date.now()) { const d = new Date(t - ROLL); d.setHours(0, 0, 0, 0); return d.getTime() + ROLL; }
+function dayKey(t = Date.now()) { const d = new Date(t - ROLL); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function lev(a, b) {
+  if (a === b) return 0; const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, i) => i);
+  for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+  return prev[n];
+}
+const CONTR = { "i'm": 'i am', "you're": 'you are', "we're": 'we are', "they're": 'they are', "it's": 'it is', "that's": 'that is', "there's": 'there is',
+  "here's": 'here is', "what's": 'what is', "where's": 'where is', "how's": 'how is', "who's": 'who is', "let's": 'let us', "i'll": 'i will', "you'll": 'you will',
+  "we'll": 'we will', "it'll": 'it will', "they'll": 'they will', "i'd": 'i would', "you'd": 'you would', "we'd": 'we would', "i've": 'i have', "you've": 'you have',
+  "we've": 'we have', "they've": 'they have', "don't": 'do not', "doesn't": 'does not', "didn't": 'did not', "isn't": 'is not', "aren't": 'are not', "wasn't": 'was not',
+  "weren't": 'were not', "haven't": 'have not', "hasn't": 'has not', "can't": 'cannot', "won't": 'will not', "wouldn't": 'would not', "couldn't": 'could not',
+  "shouldn't": 'should not', "plate's": 'plate is', "table's": 'table is', "kitchen's": 'kitchen is', "buffet's": 'buffet is', "name's": 'name is' };
+function normAns(s) {
+  s = String(s || '').toLowerCase().replace(/[’‘`´]/g, "'").replace(/\.\.\.|…/g, ' ').replace(/&/g, ' and ').replace(/[.,!?¿¡;:"“”()\-–—]/g, ' ').replace(/\s+/g, ' ').trim();
+  s = s.split(' ').map(w => CONTR[w] || w).join(' ');
+  return s.replace(/\bcan not\b/g, 'cannot').replace(/\bokay\b/g, 'ok').replace(/\brosé\b/g, 'rose');
+}
+const flat = s => String(s || '').toLowerCase().replace(/[’‘`´']/g, '').replace(/\.\.\.|…/g, ' ').replace(/&/g, ' and ').replace(/[.,!?¿¡;:"“”()\-–—]/g, ' ').replace(/\s+/g, ' ').trim();
+function compareText(input, answers) {
+  const n = normAns(input), f = flat(input); if (!n) return 'bad';
+  let best = Infinity, bestLen = 0;
+  for (const a of answers) {
+    const na = normAns(a), fa = flat(a); if (!na) continue; if (n === na || f === fa) return 'ok';
+    for (const [x, y] of [[n, na], [f, fa]]) { const d = lev(x, y); if (d < best) { best = d; bestLen = y.length; } }
+  }
+  const max = bestLen <= 4 ? 0 : bestLen <= 12 ? 1 : bestLen <= 30 ? 2 : 3;
+  return best <= max ? 'typo' : 'bad';
+}
+function fmtTime(ms) { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + pad(s % 60); }
+
+/* ============ contenido ============ */
+const ITEMS = {}, DLGS = {}, UNIT_OF = {};
+DATA.units.forEach((u, i) => {
+  u.color = COLORS[i % COLORS.length]; u.n = i + 1;
+  u.items.forEach(it => { it.unit = u.id; ITEMS[it.id] = it; UNIT_OF[it.id] = u; });
+  u.dialogs.forEach(d => { d.unit = u.id; DLGS[d.id] = d; });
+});
+
+/* ============ estado ============ */
+function freshState() {
+  return { v: 2, mem: {}, done: {}, chests: {}, days: {}, frozen: [], freezes: 0, gems: 0, xpTotal: 0, bestStreak: 0, ach: {},
+    stat: { sessions: 0, perfect: 0, listenOk: 0, situOk: 0, maxCombo: 0 }, custom: {}, over: {}, lastBackup: 0, created: Date.now(), onboarded: false,
+    settings: { goal: 20, sounds: true, autoAudio: true, typing: true, speakEx: true, listenEx: true, rate: 0.9, voice: '', unlockAll: false,
+      hideInstall: false, noListenUntil: 0, noSpeakUntil: 0 } };
+}
+function normalize(s) {
+  const f = freshState();
+  for (const k of Object.keys(f)) if (s[k] == null) s[k] = f[k];
+  s.settings = Object.assign(f.settings, s.settings || {}); s.stat = Object.assign(f.stat, s.stat || {});
+  if (!Array.isArray(s.frozen)) s.frozen = [];
+  for (const [id, c] of Object.entries(s.custom)) { if (!c || !c.es || !c.en) { delete s.custom[id]; continue; } c.id = id; c.k = c.k || 'S'; c.alt = c.alt || []; c.pron = c.pron || ''; c.note = c.note || ''; c.unit = 'mine'; }
+  return s;
+}
+function migrateV1(old, s) {
+  const base = Date.now(); let i = 0;
+  for (const c of Object.values(old.cards || {})) {
+    if (c.builtin) continue;
+    const id = 'c' + (base + i++).toString(36);
+    s.custom[id] = { id, k: 'S', es: c.es, en: c.en, pron: c.pron || '', note: c.note || '', alt: [], unit: 'mine', ord: base + i };
+  }
+  for (const [k, L] of Object.entries(old.log || {})) {
+    const a = (L.say ? L.say.rev : 0) + (L.listen ? L.listen.rev : 0) + (L.practice || 0);
+    if (a > 0) s.days[k] = { xp: 0, sessions: 1, ok: 0, total: 0 };
+  }
+  if (old.lastBackup) s.lastBackup = old.lastBackup;
+  return s;
+}
+function load() {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (!s || typeof s !== 'object' || s.v !== 2) {
+    s = freshState();
+    try { const old = JSON.parse(localStorage.getItem(OLD_KEY)); if (old && old.cards) migrateV1(old, s); } catch (e) {}
+  }
+  return normalize(s);
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('⚠️ No se pudo guardar. Hacé una copia de seguridad.'); } }
+let S = load();
+
+/* ============ ítems y unidades ============ */
+function customUnit() {
+  const items = Object.values(S.custom).sort((a, b) => (a.ord || 0) - (b.ord || 0));
+  return { id: 'mine', title: 'Mis frases', icon: '⭐', desc: 'Las frases que agregaste vos', color: 'orange', n: DATA.units.length + 1,
+    tips: ['Agregá frases desde la pestaña Frases o importando un CSV.', 'Se convierten en lecciones como las demás.'], items, dialogs: [] };
+}
+function allUnits() { const u = DATA.units.slice(); if (Object.keys(S.custom).length) u.push(customUnit()); return u; }
+function getItem(id) {
+  const base = ITEMS[id] || S.custom[id]; if (!base) return null;
+  const o = S.over[id]; return o ? Object.assign({}, base, o) : base;
+}
+function unitOf(id) { return UNIT_OF[id] || customUnit(); }
+function allItems() { return Object.keys(ITEMS).concat(Object.keys(S.custom)).map(getItem).filter(Boolean); }
+function answersOf(it) {
+  const out = []; for (const a of [it.en].concat(it.alt || [])) { out.push(a); if (a.includes(' / ')) a.split(' / ').forEach(x => out.push(x)); }
+  return out;
+}
+const isLearned = id => !!(S.mem[id] && S.mem[id].seen > 0);
+function learnedIds() { return Object.keys(S.mem).filter(id => S.mem[id].seen > 0 && getItem(id)); }
+function dueIds() { const now = Date.now(); return learnedIds().filter(id => S.mem[id].due <= now).sort((a, b) => S.mem[a].due - S.mem[b].due); }
+function mistakeIds() { return learnedIds().filter(id => (S.mem[id].lastBad || 0) > (S.mem[id].lastOk || 0)).sort((a, b) => S.mem[b].lastBad - S.mem[a].lastBad); }
+
+/* ============ camino de lecciones ============ */
+function chunk(ids) {
+  const n = ids.length; if (!n) return []; const L = Math.max(1, Math.round(n / 5)); const out = []; let s = 0;
+  for (let i = 0; i < L; i++) { const e = Math.round((i + 1) * n / L); out.push(ids.slice(s, e)); s = e; }
+  return out;
+}
+function unitNodes(u) {
+  const chunks = chunk(u.items.map(x => x.id)), dl = u.dialogs.map(d => d.id), nodes = [];
+  chunks.forEach((ids, i) => {
+    nodes.push({ type: 'lesson', id: u.id + '-L' + (i + 1), unit: u, idx: i, of: chunks.length, items: ids, dialogs: dl.filter((_, j) => j % chunks.length === i) });
+    if (chunks.length >= 3 && i === Math.floor(chunks.length / 2) - 1) nodes.push({ type: 'chest', id: u.id + '-C', unit: u });
+  });
+  if (chunks.length >= 2 || dl.length) nodes.push({ type: 'review', id: u.id + '-R', unit: u, items: u.items.map(x => x.id), dialogs: dl });
+  return nodes;
+}
+function computePath() {
+  const res = []; let prevDone = true; const ua = S.settings.unlockAll; let cur = null;
+  for (const u of allUnits()) {
+    const nodes = unitNodes(u); let ld = 0, lt = 0, lastDone = prevDone;
+    for (const n of nodes) {
+      if (n.type === 'lesson') { lt++; n.unlocked = ua || prevDone; n.done = !!S.done[n.id]; if (n.done) ld++; prevDone = n.done; lastDone = n.done; }
+      else if (n.type === 'chest') { n.unlocked = ua || lastDone; n.done = !!S.chests[n.id]; }
+      else { n.unlocked = ua || ld === lt; n.done = !!S.done[n.id]; }
+      if (!cur && n.type === 'lesson' && n.unlocked && !n.done) cur = n;
+    }
+    res.push({ unit: u, nodes, ld, lt, complete: lt > 0 && ld === lt });
+  }
+  if (cur) cur.current = true;
+  return res;
+}
+function findNode(id) { for (const r of computePath()) for (const n of r.nodes) if (n.id === id) return n; return null; }
+function unitsComplete() { return computePath().filter(r => r.complete && r.unit.id !== 'mine').length; }
+function unitComplete(uid) { const r = computePath().find(r => r.unit.id === uid); return !!(r && r.complete); }
+function unlockedUnits() { return computePath().filter(r => r.nodes.some(n => n.type === 'lesson' && n.unlocked)).map(r => r.unit); }
+
+/* ============ días, racha, metas ============ */
+function dayRec(k = dayKey()) { return S.days[k] || (S.days[k] = { xp: 0, sessions: 0, ok: 0, total: 0 }); }
+function isActive(k) { const d = S.days[k]; return !!(d && d.sessions > 0) || S.frozen.includes(k); }
+function activeToday() { const d = S.days[dayKey()]; return !!(d && d.sessions > 0); }
+function streak() { let t = dayStart() + 12 * HOUR, n = 0; if (!isActive(dayKey(t))) t -= DAY; while (isActive(dayKey(t))) { n++; t -= DAY; } return n; }
+function xpToday() { const d = S.days[dayKey()]; return d ? d.xp : 0; }
+let FREEZE_MSG = '';
+function applyFreezes() {
+  let t = dayStart() + 12 * HOUR - DAY; const gap = []; let found = false;
+  for (let i = 0; i < 90; i++) { const k = dayKey(t); if (isActive(k)) { found = true; break; } gap.push(k); t -= DAY; }
+  if (!found || !gap.length || gap.length > S.freezes) return;
+  gap.forEach(k => S.frozen.push(k)); S.freezes -= gap.length; save();
+  FREEZE_MSG = gap.length === 1 ? '🧊 Tu protector salvó la racha de ayer' : `🧊 Tus protectores salvaron ${gap.length} días de racha`;
+}
+function weekXP(offsetWeeks = 0) {
+  const base = dayStart() + 12 * HOUR, wd = (new Date(base).getDay() + 6) % 7, out = [];
+  for (let i = 0; i < 7; i++) { const t = base - (wd - i) * DAY - offsetWeeks * 7 * DAY; const k = dayKey(t); out.push({ k, t, xp: S.days[k] ? S.days[k].xp : 0, future: t > base, today: k === dayKey() }); }
+  return out;
+}
+
+/* ============ memoria (repetición espaciada) ============ */
+function memUpdate(id, ok, now) {
+  const m = S.mem[id] || (S.mem[id] = { lvl: 0, ivl: 0, ease: 2.3, due: 0, seen: 0, ok: 0, bad: 0, lastOk: 0, lastBad: 0 });
+  m.seen++; m.last = now;
+  if (ok) { m.ok++; m.lastOk = now; m.lvl = Math.min(5, m.lvl + 1); m.ivl = m.ivl < 1 ? 1 : m.ivl < 3 ? 3 : Math.min(365, Math.round(m.ivl * m.ease)); m.ease = Math.min(3, m.ease + 0.05); }
+  else { m.bad++; m.lastBad = now; m.lvl = Math.max(0, m.lvl - 1); m.ivl = 0; m.ease = Math.max(1.3, m.ease - 0.2); }
+  m.due = m.ivl ? dayStart(now) + m.ivl * DAY : now + 10 * MIN;
+}
+
+/* ============ logros ============ */
+const ACH = [
+  { id: 'streak', icon: '🔥', color: 'orange', name: 'En llamas', desc: n => `Racha de ${n} ${n === 1 ? 'día' : 'días'}`, tiers: [3, 7, 14, 30, 60], val: () => S.bestStreak },
+  { id: 'xp', icon: '⚡', color: 'yellow', name: 'Sabio', desc: n => `Conseguí ${n} XP`, tiers: [100, 250, 500, 1000, 2500], val: () => S.xpTotal },
+  { id: 'learned', icon: '📚', color: 'blue', name: 'Políglota de sala', desc: n => `Aprendé ${n} frases`, tiers: [20, 50, 100, 175, 250], val: () => learnedIds().length },
+  { id: 'perfect', icon: '💯', color: 'red', name: 'Perfeccionista', desc: n => n === 1 ? '1 lección sin errores' : `${n} lecciones sin errores`, tiers: [1, 5, 15, 30, 60], val: () => S.stat.perfect },
+  { id: 'sessions', icon: '🎯', color: 'green', name: 'Constante', desc: n => `Completá ${n} sesiones`, tiers: [5, 20, 50, 100, 200], val: () => S.stat.sessions },
+  { id: 'units', icon: '🏆', color: 'yellow', name: 'Conquistador', desc: n => n === 1 ? 'Completá 1 unidad' : `Completá ${n} unidades`, tiers: [1, 3, 6, 10, 15], val: () => unitsComplete() },
+  { id: 'listen', icon: '🎧', color: 'blue', name: 'Buen oído', desc: n => `${n} ejercicios de escucha bien`, tiers: [25, 100, 250, 500, 1000], val: () => S.stat.listenOk },
+  { id: 'situ', icon: '💬', color: 'purple', name: 'Sala bajo control', desc: n => `Respondé bien ${n} situaciones`, tiers: [10, 30, 60, 100, 200], val: () => S.stat.situOk },
+  { id: 'combo', icon: '🚀', color: 'orange', name: 'Imparable', desc: n => `${n} respuestas seguidas sin error`, tiers: [5, 10, 15, 20, 30], val: () => S.stat.maxCombo },
+  { id: 'allergens', icon: '⚠️', color: 'red', name: 'Experto en alérgenos', desc: () => 'Completá la unidad de alérgenos', tiers: [1], val: () => unitComplete('u07') ? 1 : 0 },
+];
+function tierOf(a) { const v = a.val(); return a.tiers.filter(t => v >= t).length; }
+function checkAch() {
+  const out = [];
+  for (const a of ACH) { const t = tierOf(a), had = S.ach[a.id] || 0; if (t > had) { S.ach[a.id] = t; out.push({ id: a.id, tier: t }); } }
+  return out;
+}
+
+/* ============ voz y sonido ============ */
+let VOICES = [];
+function loadVoices() { try { VOICES = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang)); } catch (e) { VOICES = []; } if (VIEW === 'settings') render(); }
+if ('speechSynthesis' in window) { setTimeout(loadVoices, 0); speechSynthesis.onvoiceschanged = loadVoices; }
+function pickVoice() {
+  if (S.settings.voice) { const v = VOICES.find(v => v.voiceURI === S.settings.voice); if (v) return v; }
+  const gb = VOICES.filter(v => /en[-_]GB/i.test(v.lang));
+  return gb.find(v => /daniel/i.test(v.name)) || gb.find(v => v.localService) || gb[0] || VOICES.find(v => /en[-_]US/i.test(v.lang) && v.localService) || VOICES[0] || null;
+}
+function speechText(t) { return String(t).replace(/\.\.\.|…/g, '').replace(/\s*\/\s*/g, ', ').replace(/[()]/g, '').replace(/\bG and T\b/g, 'G and T'); }
+function speak(text, slow) {
+  if (!('speechSynthesis' in window) || !text) return;
+  const u = new SpeechSynthesisUtterance(speechText(text));
+  const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
+  u.rate = slow ? 0.6 : S.settings.rate;
+  try { if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); setTimeout(() => speechSynthesis.speak(u), 60); } else speechSynthesis.speak(u); } catch (e) {}
+}
+let AC = null;
+function beep(type) {
+  if (!S.settings.sounds) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+    const t = AC.currentTime;
+    const N = { good: [784, 1047], bad: [196, 165], done: [523, 659, 784, 1047], chest: [659, 880, 1175, 1568], tap: [660] }[type] || [660];
+    N.forEach((f, i) => {
+      const o = AC.createOscillator(), g = AC.createGain(), st = t + i * (type === 'tap' ? 0 : 0.09);
+      o.type = type === 'bad' ? 'triangle' : 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(type === 'tap' ? 0.06 : 0.17, st + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, st + (type === 'tap' ? 0.08 : 0.2));
+      o.connect(g); g.connect(AC.destination); o.start(st); o.stop(st + 0.22);
+    });
+  } catch (e) {}
+}
+const canListen = () => S.settings.listenEx && Date.now() > S.settings.noListenUntil;
+const canSpeak = () => S.settings.speakEx && Date.now() > S.settings.noSpeakUntil;
+
+/* ============ generación de ejercicios ============ */
+function poolFor(item) {
+  const u = unitOf(item.id); let c = u.items.map(x => getItem(x.id)).filter(x => x && x.id !== item.id);
+  if (c.length < 8) c = c.concat(shuffle(allItems()).filter(x => x.id !== item.id && !c.some(y => y.id === x.id)).slice(0, 30));
+  return c;
+}
+function distractors(item, field, n) {
+  const seen = new Set([norm(item[field])]), out = [], pool = poolFor(item);
+  const ordered = shuffle(pool.filter(x => x.k === item.k)).concat(shuffle(pool.filter(x => x.k !== item.k)));
+  for (const x of ordered) { const v = norm(x[field]); if (!v || seen.has(v)) continue; seen.add(v); out.push(x[field]); if (out.length >= n) break; }
+  return out;
+}
+function toks(s) { return String(s).replace(/\.\.\.|…/g, ' ').split(/\s+/).map(t => t.replace(/^[¿¡"“(]+|[.,!?;:"”)]+$/g, '')).filter(Boolean); }
+function makeEx(t, item) {
+  if (!item) return null;
+  switch (t) {
+    case 'intro': return { t, id: item.id };
+    case 'mc_es_en': return { t, id: item.id, opts: shuffle([item.en].concat(distractors(item, 'en', 3))), answer: item.en, choice: null };
+    case 'mc_en_es': case 'listen_es': return { t, id: item.id, opts: shuffle([item.es].concat(distractors(item, 'es', 3))), answer: item.es, choice: null };
+    case 'build': case 'listen_build': {
+      const ans = toks(item.en); if (ans.length < 2 || ans.length > 12) return null;
+      const have = new Set(ans.map(w => w.toLowerCase())), extra = [], need = ans.length > 8 ? 2 : 3;
+      for (const x of shuffle(poolFor(item))) {
+        for (const w of shuffle(toks(x.en))) { const lw = w.toLowerCase(); if (!have.has(lw) && !extra.some(e => e.toLowerCase() === lw)) { extra.push(w); break; } }
+        if (extra.length >= need) break;
+      }
+      return { t, id: item.id, tiles: shuffle(ans.concat(extra)), answer: ans, sel: [] };
+    }
+    case 'type': return { t, id: item.id, val: '' };
+    case 'speak': return { t, id: item.id, stage: 0 };
+    case 'card': return { t, id: item.id, rev: false };
+  }
+  return null;
+}
+function exFor(item, level) {
+  if (!item) return null;
+  const L = canListen(), Sp = canSpeak(), T = S.settings.typing; let opts;
+  if (item.k === 'H') opts = level === 0 ? [L ? 'listen_es' : 'mc_en_es'] : level === 1 ? [L ? 'listen_build' : 'mc_en_es', 'mc_en_es'] : [L ? 'listen_build' : 'build', T ? 'type' : 'build'];
+  else if (item.k === 'W') opts = level === 0 ? ['mc_es_en', 'mc_en_es'] : level === 1 ? [L ? 'listen_es' : 'mc_en_es', 'mc_es_en'] : [T ? 'type' : 'mc_es_en', Sp ? 'speak' : 'mc_es_en'];
+  else opts = level === 0 ? ['mc_es_en'] : level === 1 ? ['build', L ? 'listen_build' : 'build'] : [T ? 'type' : 'build', Sp ? 'speak' : 'build', 'build'];
+  for (const t of shuffle(opts)) { const ex = makeEx(t, item); if (ex) { ex.lv = level; return ex; } }
+  const ex = makeEx('mc_es_en', item); ex.lv = level; return ex;
+}
+function makeDialog(did) { const d = DLGS[did]; if (!d) return null; return { t: 'dialog', dlg: did, opts: shuffle([d.ok].concat(d.bad)), answer: d.ok, choice: null, showText: !canListen(), av: pick(['🧔', '👩', '👨‍🦰', '👱‍♀️', '🧑', '👵', '🧓']) }; }
+function makePairs(items) {
+  const ok = shuffle(items.filter(it => it && it.en.length <= 30 && it.es.length <= 34));
+  const sel = []; const seenEn = new Set(), seenEs = new Set();
+  for (const it of ok) { const a = norm(it.en), b = norm(it.es); if (seenEn.has(a) || seenEs.has(b)) continue; seenEn.add(a); seenEs.add(b); sel.push(it.id); if (sel.length >= 5) break; }
+  if (sel.length < 3) return null;
+  return { t: 'pairs', ids: sel, left: shuffle(sel), right: shuffle(sel), matched: [], selL: null, selR: null, flash: null };
+}
+function retryOf(ex) {
+  if (ex.t === 'dialog') return makeDialog(ex.dlg);
+  const it = getItem(ex.id); const r = makeEx(ex.t, it) || exFor(it, 0); r.lv = ex.lv; return r;
+}
+function itemsBefore(node) {
+  const u = node.unit, ids = u.items.map(x => x.id), first = node.items[0]; const i = ids.indexOf(first);
+  return ids.slice(0, Math.max(0, i)).filter(isLearned).map(getItem).filter(Boolean);
+}
+function lessonQueue(node, first) {
+  const items = node.items.map(getItem).filter(Boolean), q = [];
+  if (first) for (let i = 0; i < items.length; i += 2) { const g = items.slice(i, i + 2); g.forEach(it => q.push(makeEx('intro', it))); g.forEach(it => q.push(exFor(it, 0))); }
+  const mid = (first ? shuffle(items).slice(0, Math.ceil(items.length * 0.6)) : items).map(it => exFor(it, 1));
+  shuffle(itemsBefore(node)).slice(0, first ? 1 : 3).forEach(it => mid.push(exFor(it, Math.random() < 0.5 ? 1 : 2)));
+  node.dialogs.forEach(d => mid.push(makeDialog(d)));
+  q.push(...shuffle(mid));
+  const pe = makePairs(items); if (pe) q.push(pe);
+  shuffle(items).slice(0, first ? 2 : items.length).forEach(it => q.push(exFor(it, 2)));
+  return q.filter(Boolean);
+}
+function mixedQueue(ids, dialogs = [], hard = 4) {
+  const items = ids.map(getItem).filter(Boolean), q = items.map(it => exFor(it, 1 + (Math.random() < 0.35 ? 1 : 0)));
+  dialogs.forEach(d => q.push(makeDialog(d)));
+  const out = shuffle(q); const pe = makePairs(items); if (pe) out.splice(Math.floor(out.length / 2), 0, pe);
+  shuffle(items).slice(0, hard).forEach(it => out.push(exFor(it, 2)));
+  return out.filter(Boolean);
+}
+function weakest(ids, n) { return ids.slice().sort((a, b) => ((S.mem[a] || {}).lvl || 0) - ((S.mem[b] || {}).lvl || 0) || ((S.mem[b] || {}).bad || 0) - ((S.mem[a] || {}).bad || 0)).slice(0, n); }
+
+/* ============ sesiones ============ */
+let VIEW = S.onboarded ? 'home' : 'welcome', SES = null, REWARDS = [], RETURN = 'home', EDIT = null, CONFIRM = null, PH_Q = '', PH_U = '', SCROLL_DONE = false;
+function startSession(kind, q, opts = {}) {
+  q = q.filter(Boolean);
+  if (!q.length) { toast('No hay nada para practicar acá todavía'); return; }
+  SES = Object.assign({ kind, q, done: 0, ok: 0, bad: 0, combo: 0, maxCombo: 0, t0: Date.now(), seen: new Set(), badSet: new Set(),
+    listenOk: 0, dlgOk: 0, phase: 'q', fb: null, title: '', returnTo: VIEW === 'practice' ? 'practice' : 'home' }, opts);
+  closeModal(); VIEW = 'lesson'; render(); window.scrollTo(0, 0); onShow();
+}
+function startNode(id) {
+  const n = findNode(id); if (!n || !n.unlocked) return;
+  if (n.type === 'lesson') startSession('lesson', lessonQueue(n, !n.done), { nodeId: n.id, title: n.unit.title });
+  else if (n.type === 'review') {
+    const ids = weakest(n.items, 10);
+    startSession('unitReview', mixedQueue(ids, shuffle(n.dialogs).slice(0, 3), 6), { nodeId: n.id, title: 'Repaso: ' + n.unit.title });
+  }
+}
+function startPractice(type) {
+  const learned = learnedIds();
+  if (type === 'smart') {
+    let ids = dueIds().slice(0, 8);
+    if (ids.length < 5) ids = ids.concat(weakest(learned.filter(id => !ids.includes(id)), 6 - ids.length));
+    if (!ids.length) return toast('Primero completá tu primera lección');
+    return startSession('review', mixedQueue(ids, [], 3), { title: 'Repaso inteligente' });
+  }
+  if (type === 'mistakes') {
+    const ids = mistakeIds().slice(0, 8); if (!ids.length) return toast('🎉 No tenés errores pendientes');
+    return startSession('mistakes', mixedQueue(ids, [], ids.length), { title: 'Tus errores' });
+  }
+  if (type === 'listen') {
+    S.settings.noListenUntil = 0; if (!S.settings.listenEx) { S.settings.listenEx = true; }
+    let ids = learned.length >= 6 ? learned : unlockedUnits().flatMap(u => u.items.map(x => x.id));
+    ids = shuffle(ids).slice(0, 8); const q = [];
+    ids.forEach(id => { const it = getItem(id); const ex = makeEx(Math.random() < 0.5 ? 'listen_es' : 'listen_build', it) || makeEx('listen_es', it); ex.lv = 1; q.push(ex); });
+    shuffle(unlockedUnits().flatMap(u => u.dialogs.map(d => d.id))).slice(0, 2).forEach(d => { const e = makeDialog(d); e.showText = false; q.push(e); });
+    return startSession('listening', shuffle(q), { title: 'Entrenar el oído' });
+  }
+  if (type === 'situ') {
+    const ds = shuffle(unlockedUnits().flatMap(u => u.dialogs.map(d => d.id))).slice(0, 8);
+    if (!ds.length) return toast('Todavía no hay situaciones disponibles');
+    return startSession('situations', ds.map(makeDialog), { title: 'Situaciones reales' });
+  }
+  if (type === 'cards') {
+    let ids = learned.length ? learned : unlockedUnits().flatMap(u => u.items.map(x => x.id));
+    ids = shuffle(ids).slice(0, 15);
+    return startSession('cards', ids.map(id => makeEx('card', getItem(id))), { title: 'Tarjetas rápidas' });
+  }
+}
+const cur = () => SES && SES.q[0];
+const isListenEx = ex => ex.t === 'listen_es' || ex.t === 'listen_build' || (ex.t === 'dialog' && !ex.showText);
+function onShow() {
+  const ex = cur(); if (!ex) return;
+  if (ex.t === 'intro' || ex.t === 'mc_en_es' || ex.t === 'listen_es' || ex.t === 'listen_build') { if (S.settings.autoAudio || ex.t.startsWith('listen')) speak(getItem(ex.id).en); }
+  else if (ex.t === 'dialog') speak(DLGS[ex.dlg].en);
+  else if (ex.t === 'type') { const a = $('#ans'); if (a) a.focus(); }
+}
+function canCheck(ex) {
+  if (['mc_es_en', 'mc_en_es', 'listen_es', 'dialog'].includes(ex.t)) return ex.choice != null;
+  if (ex.t === 'build' || ex.t === 'listen_build') return ex.sel.length > 0;
+  if (ex.t === 'type') return !!ex.val.trim();
+  return false;
+}
+function check() {
+  const ex = cur(); if (!ex || SES.phase !== 'q' || !canCheck(ex)) return;
+  if (['mc_es_en', 'mc_en_es', 'listen_es', 'dialog'].includes(ex.t)) return grade(ex.choice === ex.answer);
+  if (ex.t === 'build' || ex.t === 'listen_build') return grade(ex.sel.map(i => ex.tiles[i]).join(' ').toLowerCase() === ex.answer.join(' ').toLowerCase());
+  if (ex.t === 'type') { const r = compareText(ex.val, answersOf(getItem(ex.id))); return grade(r !== 'bad', { typo: r === 'typo' }); }
+}
+function grade(ok, opt = {}) {
+  const ex = cur(); const it = ex.id ? getItem(ex.id) : null;
+  if (ok) { SES.ok++; SES.combo++; SES.maxCombo = Math.max(SES.maxCombo, SES.combo); if (isListenEx(ex)) SES.listenOk++; if (ex.t === 'dialog') SES.dlgOk++; }
+  else { SES.bad++; SES.combo = 0; if (ex.id) SES.badSet.add(ex.id); }
+  if (ex.id) SES.seen.add(ex.id); if (ex.t === 'pairs') ex.ids.forEach(i => SES.seen.add(i));
+  SES.phase = 'fb'; SES.fb = { ok, typo: !!opt.typo, title: ok ? (opt.typo ? '¡Casi! Ojo con la ortografía' : SES.combo >= 5 && SES.combo % 5 === 0 ? `¡${SES.combo} seguidas! 🔥` : pick(PRAISE)) : 'Respuesta correcta:' };
+  beep(ok ? 'good' : 'bad'); render();
+  if (S.settings.autoAudio && it && ['mc_es_en', 'build', 'type'].includes(ex.t)) setTimeout(() => speak(it.en), 280);
+}
+function cont() {
+  if (!SES) return;
+  const ex = SES.q.shift(); SES.done++;
+  if (SES.fb && !SES.fb.ok && ex.t !== 'pairs') { const r = retryOf(ex); if (r) SES.q.push(r); }
+  SES.phase = 'q'; SES.fb = null;
+  if (!SES.q.length) return finishSession();
+  render(); window.scrollTo(0, 0); onShow();
+}
+function cardAnswer(knew) {
+  const ex = cur(); if (!ex || !ex.rev) return;
+  SES.seen.add(ex.id);
+  if (knew) { SES.ok++; SES.combo++; SES.maxCombo = Math.max(SES.maxCombo, SES.combo); beep('good'); SES.q.shift(); SES.done++; }
+  else { SES.bad++; SES.combo = 0; SES.badSet.add(ex.id); beep('bad'); SES.q.shift(); SES.done++; SES.q.splice(Math.min(3, SES.q.length), 0, makeEx('card', getItem(ex.id))); }
+  if (!SES.q.length) return finishSession();
+  render();
+}
+function finishSession() {
+  const s = SES, now = Date.now();
+  for (const id of s.seen) memUpdate(id, !s.badSet.has(id), now);
+  if (s.nodeId) S.done[s.nodeId] = (S.done[s.nodeId] || 0) + 1;
+  const answered = s.ok + s.bad, acc = answered ? Math.round(s.ok / answered * 100) : 100, perfect = s.bad === 0 && answered > 0;
+  let xp = s.kind === 'cards' ? 5 : 10; if (perfect && s.kind !== 'cards') xp += 5; if (s.maxCombo >= 10) xp += 2;
+  const d = dayRec(), wasActive = d.sessions > 0, goal = S.settings.goal, before = d.xp;
+  d.xp += xp; d.sessions++; d.ok += s.ok; d.total += answered; S.xpTotal += xp;
+  let gems = 5 + (perfect ? 5 : 0); const goalNow = before < goal && d.xp >= goal; if (goalNow) gems += 10;
+  S.stat.sessions++; if (perfect && s.kind !== 'cards') S.stat.perfect++;
+  S.stat.listenOk += s.listenOk; S.stat.situOk += s.dlgOk; S.stat.maxCombo = Math.max(S.stat.maxCombo, s.maxCombo);
+  const st = streak(); S.bestStreak = Math.max(S.bestStreak || 0, st);
+  const newAch = checkAch(); gems += newAch.length * 20; S.gems += gems;
+  save();
+  REWARDS = [{ type: 'result', xp, acc, time: now - s.t0, gems, perfect, kind: s.kind, title: s.title }];
+  if (!wasActive) REWARDS.push({ type: 'streak', n: st });
+  if (goalNow) REWARDS.push({ type: 'goal' });
+  newAch.forEach(a => REWARDS.push(Object.assign({ type: 'ach' }, a)));
+  RETURN = s.returnTo; SES = null; VIEW = 'reward'; render(); window.scrollTo(0, 0); beep('done'); confetti();
+}
+async function quitLesson() {
+  if (SES && SES.done > 0) { const ok = await ask('¿Salir de la lección?', 'Si salís ahora, vas a perder el progreso de esta lección.', 'Salir'); if (!ok) return; }
+  const r = SES ? SES.returnTo : 'home'; SES = null; VIEW = r; SCROLL_DONE = false; render();
+}
+
+/* ============ mascota ============ */
+function mascot(mood = 'happy') {
+  const eyes = mood === 'party' ? '<path d="M41 72q6-7 12 0M67 72q6-7 12 0" stroke="#3C3C3C" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+    : '<ellipse cx="47" cy="71" rx="5.5" ry="7" fill="#3C3C3C"/><ellipse cx="73" cy="71" rx="5.5" ry="7" fill="#3C3C3C"/><circle cx="49" cy="68" r="2" fill="#fff"/><circle cx="75" cy="68" r="2" fill="#fff"/>';
+  const brows = mood === 'sad' ? '<path d="M40 59l12 4M80 59l-12 4" stroke="#3C3C3C" stroke-width="3" stroke-linecap="round"/>' : mood === 'think' ? '<path d="M40 60l12-3M68 58l12 3" stroke="#3C3C3C" stroke-width="3" stroke-linecap="round"/>' : '';
+  const mouth = mood === 'party' ? '<path d="M49 80q11 15 22 0z" fill="#FF4B4B" stroke="#3C3C3C" stroke-width="2.5" stroke-linejoin="round"/>'
+    : mood === 'sad' ? '<path d="M52 87q8-6 16 0" stroke="#3C3C3C" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    : '<path d="M51 81q9 8 18 0" stroke="#3C3C3C" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  const extra = mood === 'party' ? '<path d="M14 40l6 4M104 36l-6 6M20 20l3 7M98 16l-3 7" stroke="#FFC800" stroke-width="4" stroke-linecap="round"/><circle cx="12" cy="58" r="3" fill="#1CB0F6"/><circle cx="108" cy="56" r="3" fill="#FF4B4B"/>' : '';
+  return `<svg class="mascot" viewBox="0 0 120 120" aria-hidden="true">${extra}
+    <ellipse cx="60" cy="113" rx="40" ry="5" fill="rgba(0,0,0,.12)"/>
+    <rect x="10" y="92" width="100" height="13" rx="6.5" fill="#E3ECF0" stroke="#C3D1D8" stroke-width="2.5"/>
+    <path d="M18 93A42 42 0 0 1 102 93Z" fill="#fff" stroke="#C3D1D8" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M28 82a33 33 0 0 1 14-24" stroke="#EAF3F6" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <circle cx="60" cy="47" r="7" fill="#fff" stroke="#C3D1D8" stroke-width="3"/>
+    <circle cx="39" cy="81" r="4.5" fill="#FFB4B4" opacity=".8"/><circle cx="81" cy="81" r="4.5" fill="#FFB4B4" opacity=".8"/>
+    ${brows}${eyes}${mouth}
+    <circle cx="73" cy="71" r="10" fill="none" stroke="#FFC800" stroke-width="2.5"/><path d="M83 74q5 9 1 17" stroke="#FFC800" stroke-width="1.6" fill="none"/>
+    <path d="M60 99L46 92v14zM60 99l14-7v14z" fill="#58CC02"/><rect x="55.5" y="94.5" width="9" height="9" rx="2.5" fill="#46A302"/></svg>`;
+}
+
+/* ============ vistas: barra, inicio, camino ============ */
+function topbar() {
+  const st = streak(), on = activeToday();
+  return `<div class="topbar"><span class="flag" title="Inglés británico">🇬🇧</span>
+    <button class="tp fire ${on ? '' : 'off'}" data-a="streakSheet"><span>🔥</span>${st}</button>
+    <button class="tp gem" data-a="shopSheet"><span>💎</span>${S.gems}</button>
+    <button class="tp xp" data-a="goalSheet"><span>⚡</span>${xpToday()}/${S.settings.goal}</button></div>`;
+}
+function navView() {
+  const it = [['home', '🏠', 'Aprender'], ['practice', '🧠', 'Repasar'], ['profile', '🏆', 'Logros'], ['phrases', '📚', 'Frases'], ['settings', '⚙️', 'Ajustes']];
+  return `<nav class="nav"><div>${it.map(([v, i, l]) => `<button data-a="go" data-v="${v}" class="${VIEW === v ? 'on' : ''}"><span>${i}</span>${l}</button>`).join('')}</div></nav>`;
+}
+function isStandalone() { return navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); }
+function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+function heroMsg(path) {
+  const st = streak(), on = activeToday(), xp = xpToday(), goal = S.settings.goal;
+  if (!S.stat.sessions) return '¡Hola! Soy <b>Sir Cloche</b> 🎩. Te voy a entrenar para atender en inglés británico. Tocá la primera lección.';
+  if (!on && st > 0) return `¡Tu racha de <b>${st} ${st === 1 ? 'día' : 'días'}</b> está en peligro! Hacé una lección hoy para mantenerla. 🔥`;
+  if (xp < goal) return `Te faltan <b>${goal - xp} XP</b> para tu meta de hoy. ¡Vamos con otra!`;
+  const due = dueIds().length;
+  if (due >= 3) return `¡Meta cumplida! 🎯 Si querés más, tenés <b>${due} frases</b> para repasar.`;
+  return pick(['¡Meta cumplida! 🎯 Lovely work.', '¡Brilliant! Hoy ya cumpliste. 🎉', '¡Spot on! Mañana seguimos. 🔥']);
+}
+function homeView() {
+  const path = computePath(), xp = xpToday(), goal = S.settings.goal, due = dueIds().length;
+  let banners = '';
+  if (!isStandalone() && isIOS() && !S.settings.hideInstall)
+    banners += `<div class="banner b-blue"><b>📲 Instalala en tu iPhone</b><span>Abrí esta página en <u>Safari</u> → Compartir → “Agregar a pantalla de inicio”. Así funciona sin internet.</span><button class="x" data-a="hideInstall">✕</button></div>`;
+  if (S.stat.sessions >= 10 && Date.now() - S.lastBackup > 14 * DAY)
+    banners += `<div class="banner b-yellow"><b>💾 Hacé una copia de seguridad</b><span>Tu progreso está guardado solo en este teléfono.</span><button class="btn small yellow" data-a="backup">Guardar copia</button></div>`;
+  const cta = due >= 3 && S.stat.sessions ? `<button class="cta purple" data-a="practice" data-p="smart"><i>🧠</i><span><b>Repaso inteligente</b><small>${due} frases listas para repasar</small></span></button>` : '';
+  const OFF = [0, 48, 72, 48, 0, -48, -72, -48];
+  const units = path.map(r => {
+    const u = r.unit;
+    const nodes = r.nodes.map((n, i) => {
+      const icon = n.type === 'chest' ? (n.done ? '✨' : '🎁') : n.type === 'review' ? '🏆' : (n.unlocked ? (n.done ? '⭐' : '⭐') : '🔒');
+      const cls = ['node', u.color, n.type === 'chest' ? 'chest' : n.type === 'review' ? 'review' : '', !n.unlocked ? 'locked' : '', n.done && n.type !== 'chest' ? 'done' : '', n.done && n.type === 'chest' ? 'done' : ''].join(' ');
+      return `<div class="nw ${u.color} ${n.current ? 'current' : ''}" style="transform:translateX(${OFF[i % OFF.length]}px)">
+        ${n.current ? `<span class="tip">${n.done || S.done[n.id] ? 'PRACTICAR' : '¡EMPEZAR!'}</span>` : ''}
+        <button class="${cls}" data-a="node" data-id="${n.id}" aria-label="${esc(n.type)}"><span>${icon}</span></button></div>`;
+    }).join('');
+    return `<div class="unit-h ${u.color}"><div><small>Unidad ${u.n} · ${r.ld}/${r.lt} lecciones</small><h3>${u.icon} ${esc(u.title)}</h3><p>${esc(u.desc)}</p></div>
+      <button class="guide-btn" data-a="guide" data-u="${u.id}" aria-label="Guía">📖</button></div><div class="path">${nodes}</div>`;
+  }).join('');
+  return `${topbar()}<div class="screen">
+    <div class="hero">${mascot(xp >= goal ? 'party' : 'happy')}<div class="bubble">${heroMsg(path)}</div></div>
+    <div class="goalbar"><div><span>🎯 Meta diaria</span><span>${Math.min(xp, goal)}/${goal} XP</span></div><div class="pbar"><i style="width:${Math.min(100, xp / goal * 100)}%"></i></div></div>
+    ${cta}${banners}${units}
+    <p class="path-end">🏁 ¡Más unidades cuando las necesites! Agregá tus propias frases en la pestaña Frases.</p></div>`;
+}
+
+/* ============ vistas: lección ============ */
+function sayRow(inner) { return `<div class="say-row">${mascot('happy')}<div class="bubble">${inner}</div></div>`; }
+function spkBtns(big) { return big ? `<div class="listen-row"><button class="spk big" data-a="speakCur" aria-label="Escuchar">🔊</button><button class="spk mid slow" data-a="speakCurSlow" aria-label="Lento">🐢</button></div>`
+  : `<button class="spk sm" data-a="speakCur" aria-label="Escuchar">🔊</button><button class="spk sm slow" data-a="speakCurSlow" aria-label="Lento">🐢</button>`; }
+function optsHtml(ex) {
+  const fb = SES.phase === 'fb';
+  return `<div class="opts">${ex.opts.map((o, i) => {
+    let c = ''; if (fb) { if (o === ex.answer) c = 'right'; else if (o === ex.choice) c = 'wrong'; } else if (ex.choice === o) c = 'sel';
+    return `<button class="opt ${c}" data-a="pick" data-i="${i}" ${fb ? 'disabled' : ''}><span class="k">${i + 1}</span><span>${esc(o)}</span></button>`;
+  }).join('')}</div>`;
+}
+function buildHtml(ex) {
+  const fb = SES.phase === 'fb';
+  return `<div class="answer-area">${ex.sel.map((ti, j) => `<button class="tile" data-a="untile" data-j="${j}" ${fb ? 'disabled' : ''}>${esc(ex.tiles[ti])}</button>`).join('')}</div>
+    <div class="bank">${ex.tiles.map((w, i) => `<button class="tile ${ex.sel.includes(i) ? 'used' : ''}" data-a="tile" data-i="${i}" ${fb ? 'disabled' : ''}>${esc(w)}</button>`).join('')}</div>`;
+}
+function exBody(ex) {
+  const it = ex.id ? getItem(ex.id) : null, T = s => `<h2 class="l-title">${s}</h2>`;
+  switch (ex.t) {
+    case 'intro': {
+      const [kl, kc] = KIND[it.k] || KIND.S;
+      return `${T(it.k === 'W' ? 'Palabra nueva' : 'Frase nueva')}<div class="intro"><span class="kind ${kc}">${kl}</span>
+        <div class="en">${esc(it.en)}</div><div class="es">${esc(it.es)}</div>
+        <div class="pron-row">${it.pron ? `<span class="pron">🗣️ ${esc(it.pron)}</span>` : ''}${spkBtns(false)}</div>
+        ${it.note ? `<div class="note">📌 ${esc(it.note)}</div>` : ''}</div>`;
+    }
+    case 'mc_es_en': return T('¿Cómo se dice en inglés?') + sayRow(esc(it.es)) + optsHtml(ex);
+    case 'mc_en_es': return T('¿Qué significa?') + sayRow(`${esc(it.en)} <button class="spk sm" data-a="speakCur">🔊</button>`) + optsHtml(ex);
+    case 'listen_es': return T('¿Qué significa lo que escuchás?') + spkBtns(true) + optsHtml(ex);
+    case 'build': return T('Traducí al inglés') + sayRow(esc(it.es)) + buildHtml(ex);
+    case 'listen_build': return T('Armá lo que escuchás') + spkBtns(true) + buildHtml(ex);
+    case 'type': return T('Escribí en inglés') + sayRow(esc(it.es)) +
+      `<textarea id="ans" class="ans" placeholder="Escribí en inglés…" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" lang="en" enterkeyhint="done" ${SES.phase === 'fb' ? 'disabled' : ''}>${esc(ex.val)}</textarea>`;
+    case 'speak': return T('Decilo en voz alta') + sayRow(esc(it.es)) + (ex.stage === 0
+      ? `<p class="hint" style="text-align:center">🎤 Decilo en inglés en voz alta, como si estuvieras en la mesa. Después compará con el modelo.</p>`
+      : `<div class="speak-card"><div class="en">${esc(it.en)}</div>${it.pron ? `<div class="pron-row" style="justify-content:center"><span class="pron">🗣️ ${esc(it.pron)}</span>${spkBtns(false)}</div>` : `<div class="pron-row" style="justify-content:center">${spkBtns(false)}</div>`}
+         <p class="hint">¿Lo dijiste parecido? Sé honesto: así la app sabe qué repasar.</p></div>`);
+    case 'pairs': return T('Uní los pares') + `<div class="pairs"><div>${ex.left.map(id => { const x = getItem(id); const c = ex.matched.includes(id) ? 'ok' : ex.flash && ex.flash[0] === id ? 'flash' : ex.selL === id ? 'sel' : ''; return `<button class="pair ${c}" data-a="pairL" data-id="${id}">${esc(x.es)}</button>`; }).join('')}</div>
+      <div>${ex.right.map(id => { const x = getItem(id); const c = ex.matched.includes(id) ? 'ok' : ex.flash && ex.flash[1] === id ? 'flash' : ex.selR === id ? 'sel' : ''; return `<button class="pair ${c}" data-a="pairR" data-id="${id}">${esc(x.en)}</button>`; }).join('')}</div></div>`;
+    case 'dialog': {
+      const d = DLGS[ex.dlg], hid = !ex.showText && SES.phase !== 'fb';
+      return T('Respondé al cliente') + `<div class="client"><div class="avatar">${ex.av || '🧑'}</div><div class="cb"><small>El cliente dice</small>
+        <div class="ctext ${hid ? 'hid' : ''}" ${hid ? 'data-a="showText"' : ''}>${esc(d.en)}</div>
+        <div class="crow"><button class="spk sm" data-a="speakDlg">🔊</button><button class="spk sm slow" data-a="speakDlgSlow">🐢</button>${hid ? '<span>Tocá el texto para verlo</span>' : ''}</div></div></div>` + optsHtml(ex);
+    }
+    case 'card': return T('Tarjeta rápida') + `<div class="intro" ${ex.rev ? '' : 'data-a="cardRev"'}><span class="kind ${(KIND[it.k] || KIND.S)[1]}">${(KIND[it.k] || KIND.S)[0]}</span>
+        <div class="es" style="font-size:26px;margin-top:0">${esc(it.es)}</div>
+        ${ex.rev ? `<div style="height:2px;background:var(--line);margin:18px -20px"></div><div class="en">${esc(it.en)}</div>
+          <div class="pron-row">${it.pron ? `<span class="pron">🗣️ ${esc(it.pron)}</span>` : ''}${spkBtns(false)}</div>${it.note ? `<div class="note">📌 ${esc(it.note)}</div>` : ''}`
+        : '<p class="hint" style="margin-top:40px;text-align:center">Decilo en inglés y tocá para ver</p>'}</div>`;
+  }
+  return '';
+}
+function correctText(ex) {
+  if (ex.t === 'dialog') return DLGS[ex.dlg].ok;
+  const it = getItem(ex.id); return ex.t === 'mc_en_es' || ex.t === 'listen_es' ? it.es : it.en;
+}
+function exFoot(ex) {
+  const foot = (inner, cls = '') => `<div class="l-foot ${cls}">${inner}</div>`;
+  if (SES.phase === 'fb') {
+    const f = SES.fb, it = ex.id ? getItem(ex.id) : null;
+    const title = f.title;
+    let body = '';
+    if (!f.ok && ex.t !== 'pairs') body += `<p class="big">${esc(correctText(ex))}</p>`;
+    if (f.typo) body += `<p>Se escribe: <b>${esc(it.en)}</b></p>`;
+    if (ex.t === 'dialog') { const d = DLGS[ex.dlg]; body += `<p>🧑 “${esc(d.en)}” = ${esc(d.es)}</p>${d.why ? `<p>💡 ${esc(d.why)}</p>` : ''}`; }
+    else if (it && ex.t !== 'pairs') body += `<p>${esc(it.en)} = ${esc(it.es)}</p>${it.pron ? `<p class="fb-pron">🗣️ ${esc(it.pron)}</p>` : ''}`;
+    const spk = ex.t === 'dialog' ? 'speakDlg' : it ? 'speakCur' : '';
+    return foot(`<div class="fb"><div class="fb-ic">${f.ok ? '✓' : '✕'}</div><div class="fb-t"><h3>${title}</h3>${body}</div>${spk ? `<div class="fb-btns"><button class="fb-spk" data-a="${spk}" aria-label="Escuchar">🔊</button><button class="fb-spk" data-a="${spk}Slow" aria-label="Lento">🐢</button></div>` : ''}</div>
+      <button class="btn ${f.ok ? 'green' : 'red'}" data-a="cont">Continuar</button>`, f.ok ? 'ok' : 'bad');
+  }
+  let skip = '';
+  if (isListenEx(ex)) skip = `<button class="skip" data-a="noListen">🔇 No puedo escuchar ahora</button>`;
+  if (ex.t === 'speak' && ex.stage === 0) skip = `<button class="skip" data-a="noSpeak">🤐 No puedo hablar ahora</button>`;
+  if (ex.t === 'intro') return foot(`<button class="btn green" data-a="cont">Continuar</button>`);
+  if (ex.t === 'pairs') return foot(`<button class="btn" disabled>Tocá un par de cada lado</button>`);
+  if (ex.t === 'speak') return ex.stage === 0 ? foot(skip + `<button class="btn blue" data-a="spoke">🎤 Ya lo dije</button>`)
+    : foot(`<div class="row2"><button class="btn red" data-a="selfBad">No me salió</button><button class="btn green" data-a="selfOk">¡Lo dije bien!</button></div>`);
+  if (ex.t === 'card') return ex.rev ? foot(`<div class="row2"><button class="btn red" data-a="cardNo">Otra vez</button><button class="btn green" data-a="cardYes">¡La sé!</button></div>`)
+    : foot(`<button class="btn blue" data-a="cardRev">Mostrar respuesta</button>`);
+  return foot(skip + `<button class="btn green" data-a="check" id="checkBtn" ${canCheck(ex) ? '' : 'disabled'}>Comprobar</button>`);
+}
+function lessonView() {
+  const ex = cur(), prog = SES.done / Math.max(1, SES.done + SES.q.length);
+  return `<div class="lesson"><div class="l-top"><button class="icon-btn" data-a="quit" aria-label="Salir">✕</button>
+    <div class="pbar" style="flex:1;margin:0;--c:var(--green)"><i style="width:${Math.round(prog * 100)}%"></i></div>
+    <span class="combo">${SES.combo >= 3 ? '🔥' + SES.combo : ''}</span></div>
+    <div class="l-body">${exBody(ex)}</div>${exFoot(ex)}</div>`;
+}
+
+/* ============ vistas: recompensas ============ */
+function weekRow() {
+  const L = 'LMXJVSD';
+  return `<div class="week">${weekXP().map((d, i) => { const fz = S.frozen.includes(d.k), on = isActive(d.k) && !fz;
+    return `<div>${L[i]}<i class="${on ? 'on' : ''} ${fz ? 'fz' : ''} ${d.today ? 'today' : ''}">${on ? '✓' : fz ? '🧊' : ''}</i></div>`; }).join('')}</div>`;
+}
+function rewardView() {
+  const r = REWARDS[0], t2 = (l, v, c) => `<div class="tile2 ${c}"><small>${l}</small><b>${v}</b></div>`;
+  let mid = '';
+  if (r.type === 'result') {
+    const title = r.perfect ? '¡Lección perfecta!' : r.kind === 'lesson' ? '¡Lección completa!' : '¡Sesión completa!';
+    mid = `${mascot('party')}<h1>${title}</h1><p>${esc(r.title || '')}</p>
+      <div class="tiles">${t2('XP', '⚡' + r.xp, 'yellow')}${t2('Precisión', r.acc + '%', 'green')}${t2('Tiempo', fmtTime(r.time), 'blue')}</div>
+      <p>+${r.gems} 💎 gemas</p>`;
+  } else if (r.type === 'streak') {
+    mid = `<div class="big-ic">🔥</div><div class="big-num">${r.n}</div><h1>${r.n === 1 ? '¡Empezaste una racha!' : '¡Racha de ' + r.n + ' días!'}</h1>${weekRow()}<p>Practicá todos los días para que no se apague. Con una lección por día alcanza.</p>`;
+  } else if (r.type === 'goal') {
+    mid = `<div class="big-ic">🎯</div><h1>¡Meta diaria cumplida!</h1><p>Ganaste +10 💎 de premio. Constancia = inglés que no se olvida.</p>`;
+  } else if (r.type === 'ach') {
+    const a = ACH.find(x => x.id === r.id);
+    mid = `<div class="big-ic">${a.icon}</div><h1>¡Nuevo logro!</h1><p><b style="color:var(--text);font-size:20px">${a.name}</b><br>${a.tiers.length > 1 ? 'Nivel ' + r.tier + ' · ' : ''}${esc(a.desc(a.tiers[r.tier - 1]))}</p><p>+20 💎</p>`;
+  } else if (r.type === 'chest') {
+    mid = `<div class="big-ic">🎁</div><h1>¡Cofre abierto!</h1><p>Ganaste <b style="color:var(--blue)">+${r.gems} 💎</b>. Usalas para comprar protectores de racha.</p>`;
+  }
+  return `<div class="reward"><div class="mid">${mid}</div><button class="btn green" data-a="nextReward">Continuar</button></div>`;
+}
+
+/* ============ vistas: repasar ============ */
+function practiceView() {
+  const learned = learnedIds().length, due = dueIds().length, mis = mistakeIds().length;
+  const dl = unlockedUnits().reduce((n, u) => n + u.dialogs.length, 0);
+  const card = (p, c, ic, t, sub, n, nl, off) => `<button class="pcard ${c} ${off ? 'off' : ''}" data-a="practice" data-p="${p}"><span class="mi">${ic}</span><span class="mt"><b>${t}</b><small>${sub}</small></span><span class="mc"><b>${n}</b><small>${nl}</small></span></button>`;
+  return `${topbar()}<div class="screen">
+    <div class="hero">${mascot('think')}<div class="bubble">Repasar es lo que hace que no te olvides. <b>Un repaso por día</b> vale más que tres lecciones nuevas.</div></div>
+    <h2 class="sec">Elegí cómo practicar</h2>
+    ${card('smart', 'purple', '🧠', 'Repaso inteligente', 'Las frases que estás por olvidar, justo a tiempo', due || '✓', due ? 'para hoy' : 'al día', !learned)}
+    ${card('mistakes', 'red', '❌', 'Tus errores', 'Lo que te costó, hasta que te salga', mis, 'frases', !mis)}
+    ${card('listen', 'blue', '🎧', 'Entrenar el oído', 'Escuchá al cliente británico y entendé', '8', 'ejercicios', false)}
+    ${card('situ', 'green', '💬', 'Situaciones reales', 'El cliente dice algo: ¿qué respondés?', dl, 'situaciones', !dl)}
+    ${card('cards', 'orange', '⚡', 'Tarjetas rápidas', 'Repaso express antes del turno', learned || '—', 'aprendidas', false)}
+  </div>`;
+}
+
+/* ============ vistas: logros ============ */
+function profileView() {
+  const st = streak(), learned = learnedIds().length, total = allItems().length;
+  let r7 = 0, o7 = 0; for (let i = 0; i < 7; i++) { const d = S.days[dayKey(dayStart() + 12 * HOUR - i * DAY)]; if (d) { r7 += d.total; o7 += d.ok; } }
+  const wk = weekXP(), last = weekXP(1).reduce((a, d) => a + d.xp, 0), now = wk.reduce((a, d) => a + d.xp, 0), max = Math.max(10, ...wk.map(d => d.xp));
+  const chart = wk.map((d, i) => `<div><em>${d.xp || ''}</em><i class="${d.xp ? (d.today ? 'today' : '') : 'zero'}" style="height:${Math.max(4, d.xp / max * 90)}px"></i><span>${'LMXJVSD'[i]}</span></div>`).join('');
+  const achs = ACH.map(a => {
+    const t = S.ach[a.id] || 0, v = a.val(), next = a.tiers[Math.min(t, a.tiers.length - 1)], maxed = t >= a.tiers.length;
+    const pct = maxed ? 100 : Math.min(100, v / next * 100);
+    return `<div class="ach"><div class="ach-ic ${a.color} ${t ? '' : 'none'}"><span>${a.icon}</span>${a.tiers.length > 1 ? `<small>${t ? 'Nivel ' + t : '—'}</small>` : ''}</div>
+      <div><b>${a.name}</b><small>${esc(a.desc(next))}${maxed ? ' · ¡completado!' : ` · ${Math.min(v, next)}/${next}`}</small><div class="pbar ${a.color}"><i style="width:${pct}%"></i></div></div></div>`;
+  }).join('');
+  return `${topbar()}<div class="screen">
+    <div class="hero">${mascot('party')}<div class="bubble">${now > last && last > 0 ? '¡Esta semana ya superaste a la anterior! 🚀' : last > 0 ? `Tu desafío: superar los <b>${last} XP</b> de la semana pasada.` : '¡Cada lección suma! Mirá tu progreso acá.'}</div></div>
+    <div class="stats">
+      <div class="stat"><i>🔥</i><div><b>${st}</b><small>Racha · mejor ${S.bestStreak || st}</small></div></div>
+      <div class="stat"><i>⚡</i><div><b>${S.xpTotal}</b><small>XP total</small></div></div>
+      <div class="stat"><i>📚</i><div><b>${learned}/${total}</b><small>Frases aprendidas</small></div></div>
+      <div class="stat"><i>🎯</i><div><b>${r7 ? Math.round(o7 / r7 * 100) + '%' : '—'}</b><small>Precisión 7 días</small></div></div>
+    </div>
+    <h2 class="sec">Esta semana · ${now} XP</h2><div class="chart">${chart}</div>
+    <p class="hint">Semana pasada: <b>${last} XP</b>${last ? (now >= last ? ' · ¡ya la superaste! 🎉' : ` · te faltan ${last - now + 1} XP para superarla`) : ''}</p>
+    <h2 class="sec">Tienda</h2>
+    <div class="box shop"><span class="ic">🧊</span><div><b>Protector de racha</b><small>Si un día no practicás, tu racha no se pierde. Tenés ${S.freezes}/${MAX_FREEZES}.</small></div>
+      <button class="btn small blue" data-a="buyFreeze">${FREEZE_COST} 💎</button></div>
+    <h2 class="sec">Logros</h2><div class="box">${achs}</div>
+  </div>`;
+}
+
+/* ============ vistas: frases ============ */
+function dotsHtml(id) {
+  const m = S.mem[id]; const l = m ? m.lvl : 0, due = m && m.seen && m.due <= Date.now();
+  return `<span class="dots ${due ? 'due' : ''}">${[1, 2, 3, 4, 5].map(i => `<i class="${l >= i ? 'on' : ''}"></i>`).join('')}</span>`;
+}
+function phraseListHtml() {
+  const q = norm(PH_Q); const units = allUnits().filter(u => !PH_U || u.id === PH_U);
+  let html = '', count = 0;
+  for (const u of units) {
+    let its = u.items.map(x => getItem(x.id)).filter(Boolean);
+    if (q) its = its.filter(it => norm(it.es + ' ' + it.en + ' ' + it.note + ' ' + it.pron).includes(q));
+    if (!its.length) continue; count += its.length;
+    html += `<div class="uhead">${u.icon} ${esc(u.title)}</div>` + its.map(it => `<div class="item" data-a="itemSheet" data-id="${it.id}"><button class="spk sm" data-a="sayItem" data-id="${it.id}">🔊</button><div><b>${esc(it.es)}</b><span class="en2">${esc(it.en)}</span></div>${dotsHtml(it.id)}</div>`).join('');
+  }
+  return count ? html : '<p class="empty">No hay frases que coincidan.</p>';
+}
+function phrasesView() {
+  return `${topbar()}<div class="screen">
+    <div class="row2" style="margin-top:6px"><button class="btn green" data-a="newPhrase">＋ Nueva frase</button><button class="btn ghost" data-a="importCsv">📥 Importar CSV</button></div>
+    <input id="phq" class="search" type="search" placeholder="🔍 Buscar en español o inglés…" value="${esc(PH_Q)}" autocomplete="off" autocorrect="off">
+    <div class="hscroll"><button class="chip blue ${PH_U ? '' : 'on'}" data-a="phUnit" data-u="">Todas</button>${allUnits().map(u => `<button class="chip ${u.color} ${PH_U === u.id ? 'on' : ''}" data-a="phUnit" data-u="${u.id}">${u.icon} ${esc(u.title)}</button>`).join('')}</div>
+    <p class="hint">Las barritas muestran cuánto dominás cada frase. En naranja: toca repasarla.</p>
+    <div id="phlist">${phraseListHtml()}</div></div>`;
+}
+
+/* ============ vistas: ajustes y bienvenida ============ */
+function goalsHtml() { return `<div class="goals">${GOALS.map(([g, n, d]) => `<button class="goal ${S.settings.goal === g ? 'on' : ''}" data-a="setGoal" data-g="${g}"><b>${n} · ${g} XP</b><small>${d}</small></button>`).join('')}</div>`; }
+function settingsView() {
+  const st = S.settings, sw = (k, title, sub) => `<div class="set"><div><b>${title}</b><small>${sub}</small></div><button class="switch ${st[k] ? 'on' : ''}" data-a="toggle" data-k="${k}" aria-label="${title}"></button></div>`;
+  const auto = pickVoice();
+  const voiceOpts = `<option value="">Automática${auto ? ' (' + esc(auto.name) + ')' : ''}</option>` + VOICES.slice().sort((a, b) => (/GB/.test(b.lang) - /GB/.test(a.lang)) || a.name.localeCompare(b.name)).map(v => `<option value="${esc(v.voiceURI)}" ${st.voice === v.voiceURI ? 'selected' : ''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('');
+  const lb = S.lastBackup ? Math.floor((Date.now() - S.lastBackup) / DAY) : -1;
+  return `${topbar()}<div class="screen">
+    <div class="group"><h3>Meta diaria</h3>${goalsHtml()}</div>
+    <div class="group"><h3>Ejercicios</h3>
+      ${sw('listenEx', 'Ejercicios de escuchar', 'Entender al cliente por audio')}
+      ${sw('speakEx', 'Ejercicios de hablar', 'Decir las frases en voz alta')}
+      ${sw('typing', 'Ejercicios de escribir', 'Escribir con el teclado')}
+      ${sw('autoAudio', 'Audio automático', 'Lee las frases en inglés solas')}
+      ${sw('sounds', 'Sonidos', 'Sonidos al acertar o fallar')}
+      ${sw('unlockAll', 'Desbloquear todas las unidades', 'Para saltar a lo que más necesitás')}
+    </div>
+    <div class="group"><h3>Voz británica</h3>
+      <select class="sel" data-c="voice">${voiceOpts}</select>
+      <div class="set"><div><b>Velocidad</b></div><div class="seg">${[[0.75, 'Lenta'], [0.9, 'Normal'], [1, 'Rápida']].map(([r, l]) => `<button class="${st.rate === r ? 'on' : ''}" data-a="rate" data-r="${r}">${l}</button>`).join('')}</div></div>
+      <div class="dbtns"><button class="btn blue" data-a="testVoice">🔊 Probar voz</button></div>
+      <p class="hint" style="margin-top:0">Consejo: en el iPhone podés bajar voces británicas mejores en Ajustes → Accesibilidad → Contenido leído → Voces → English (UK).</p>
+    </div>
+    <div class="group"><h3>Tus datos</h3>
+      <p class="hint">Todo se guarda solo en este teléfono. Última copia: <b>${lb < 0 ? 'nunca' : lb === 0 ? 'hoy' : 'hace ' + lb + (lb === 1 ? ' día' : ' días')}</b>.</p>
+      <div class="dbtns"><button class="btn green" data-a="backup">💾 Guardar copia de seguridad</button><button class="btn ghost" data-a="restore">♻️ Restaurar copia</button>
+        <button class="btn ghost" data-a="exportCsv">📤 Exportar frases (CSV para Anki)</button></div></div>
+    <button class="link danger" data-a="resetProgress">Reiniciar todo el progreso</button>
+    <p class="about">Inglés de Sala v${APP_VERSION} · ${allItems().length} frases · funciona sin internet<br>Hecho para tu temporada en Andorra 🇦🇩⛷️</p></div>`;
+}
+function welcomeView() {
+  return `<div class="welcome">${mascot('party')}<h1>¡Hola! Soy Sir Cloche</h1>
+    <p>Te voy a entrenar para atender en <b>inglés británico</b>: ${DATA.units.length} unidades pensadas para sala, hotel y temporada de esquí, con ejercicios como en Duolingo.</p>
+    <h2 class="sec" style="text-align:left">¿Cuál es tu meta diaria?</h2>${goalsHtml()}
+    <button class="btn green" data-a="startApp">¡Empezar!</button>
+    <p class="hint">Podés cambiar la meta cuando quieras en Ajustes.</p></div>`;
+}
+function render() {
+  if (VIEW === 'lesson' && !SES) VIEW = 'home';
+  if (VIEW === 'reward' && !REWARDS.length) VIEW = 'home';
+  let html;
+  switch (VIEW) {
+    case 'welcome': html = welcomeView(); break;
+    case 'lesson': html = lessonView(); break;
+    case 'reward': html = rewardView(); break;
+    case 'practice': html = practiceView(); break;
+    case 'profile': html = profileView(); break;
+    case 'phrases': html = phrasesView(); break;
+    case 'settings': html = settingsView(); break;
+    default: VIEW = 'home'; html = homeView();
+  }
+  if (['home', 'practice', 'profile', 'phrases', 'settings'].includes(VIEW)) html += navView();
+  $('#app').innerHTML = html;
+  if (VIEW === 'home' && !SCROLL_DONE) { SCROLL_DONE = true; const c = document.querySelector('.nw.current'); if (c && S.stat.sessions) c.scrollIntoView({ block: 'center' }); }
+}
+
+/* ============ hojas (modales) ============ */
+function showModal(inner) { const m = $('#modal'); m.innerHTML = `<div class="overlay" data-a="closeModal"><div class="sheet" data-a="noop">${inner}</div></div>`; m.classList.add('open'); }
+function closeModal() { const m = $('#modal'); m.classList.remove('open'); m.innerHTML = ''; EDIT = null; if (CONFIRM) { const r = CONFIRM; CONFIRM = null; r(false); } }
+function ask(title, text, ok, color = 'red') {
+  return new Promise(res => { showModal(`<h3>${title}</h3><p>${text}</p><div class="row2"><button class="btn ghost" data-a="confirmNo">Cancelar</button><button class="btn ${color}" data-a="confirmYes">${ok}</button></div>`); CONFIRM = res; });
+}
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+function info(title, html) { showModal(`<h3>${title}</h3>${html}<div style="margin-top:16px"><button class="btn green" data-a="closeModal">Listo</button></div>`); }
+function nodeSheet(id) {
+  const n = findNode(id); if (!n) return; const u = n.unit;
+  if (n.type === 'chest') {
+    if (n.done) return info('✨ Cofre abierto', '<p>Ya abriste este cofre. ¡Seguí avanzando!</p>');
+    if (!n.unlocked) return info('🎁 Cofre', '<p>Completá la lección anterior para abrirlo.</p>');
+    const g = 15 + Math.floor(Math.random() * 11); S.chests[n.id] = true; S.gems += g; save(); beep('chest');
+    REWARDS = [{ type: 'chest', gems: g }]; RETURN = 'home'; VIEW = 'reward'; render(); confetti(); return;
+  }
+  const preview = n.items.slice(0, 8).map(i => getItem(i)).filter(Boolean).map(it => `<span>${esc(it.es)}</span>`).join('') + (n.items.length > 8 ? `<span>+${n.items.length - 8}</span>` : '');
+  const head = n.type === 'review' ? `<div class="kicker">Unidad ${u.n} · Repaso final</div><h3>🏆 ${esc(u.title)}</h3><p>Todas las frases y situaciones de la unidad, más difícil. Ideal para fijar.</p>`
+    : `<div class="kicker">Unidad ${u.n} · Lección ${n.idx + 1} de ${n.of}</div><h3>${u.icon} ${esc(u.title)}</h3><p>${n.done ? 'Ya la hiciste. Practicarla de nuevo la refuerza.' : `${n.items.length} frases nuevas${n.dialogs.length ? ' y ' + n.dialogs.length + (n.dialogs.length === 1 ? ' situación real' : ' situaciones reales') : ''}.`}</p>`;
+  const btn = !n.unlocked ? `<button class="btn" disabled>🔒 Completá la lección anterior</button>`
+    : `<button class="btn ${u.color}" data-a="startNode" data-id="${n.id}">${n.done ? 'Practicar +10 XP' : n.type === 'review' ? 'Empezar repaso +10 XP' : 'Empezar +10 XP'}</button>`;
+  showModal(`<div class="${u.color}">${head}</div><div class="prev">${preview}</div>${btn}`);
+}
+function guideSheet(uid) {
+  const u = allUnits().find(x => x.id === uid); if (!u) return;
+  showModal(`<div class="kicker ${u.color}" style="color:var(--c)">Guía · Unidad ${u.n}</div><h3>${u.icon} ${esc(u.title)}</h3>
+    <ul>${u.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    <div class="lbl">Frases clave</div>${u.items.map(x => getItem(x.id)).filter(Boolean).map(it => `<div class="gitem"><button class="spk sm" data-a="sayItem" data-id="${it.id}">🔊</button><div><b>${esc(it.en)}</b><span>${esc(it.es)}</span>${it.pron ? `<em>🗣️ ${esc(it.pron)}</em>` : ''}</div></div>`).join('')}
+    <div style="margin-top:16px"><button class="btn green" data-a="closeModal">Listo</button></div>`);
+}
+function streakSheet() {
+  const st = streak();
+  showModal(`<div style="text-align:center"><div class="big-ic" style="font-size:72px">🔥</div><div class="big-num" style="font-size:48px">${st}</div><h3>${st === 1 ? 'día de racha' : 'días de racha'}</h3>
+    <p>${activeToday() ? '¡Hoy ya practicaste! Tu racha está a salvo.' : 'Hacé una lección hoy para mantenerla.'} Mejor racha: <b>${S.bestStreak || st}</b>.</p>${weekRow()}</div>
+    <div class="box shop"><span class="ic">🧊</span><div><b>Protectores: ${S.freezes}/${MAX_FREEZES}</b><small>Te cubren un día sin practicar.</small></div><button class="btn small blue" data-a="buyFreeze">${FREEZE_COST} 💎</button></div>
+    <button class="btn green" data-a="closeModal">Listo</button>`);
+}
+function shopSheet() {
+  showModal(`<h3>💎 Tus gemas: ${S.gems}</h3><p>Ganás gemas con cada lección (+5), con lecciones perfectas (+5), al cumplir tu meta (+10), en los cofres del camino y con los logros (+20).</p>
+    <div class="box shop"><span class="ic">🧊</span><div><b>Protector de racha</b><small>Si un día no practicás, tu racha no se pierde. Tenés ${S.freezes}/${MAX_FREEZES}.</small></div><button class="btn small blue" data-a="buyFreeze">${FREEZE_COST} 💎</button></div>
+    <button class="btn green" data-a="closeModal">Listo</button>`);
+}
+function goalSheet() { showModal(`<h3>🎯 Meta diaria</h3><p>Hoy llevás <b>${xpToday()} XP</b>. Cada lección da 10 XP (+5 si es perfecta).</p>${goalsHtml()}<button class="btn green" data-a="closeModal">Listo</button>`); }
+function buyFreeze() {
+  if (S.freezes >= MAX_FREEZES) return toast(`Ya tenés el máximo (${MAX_FREEZES})`);
+  if (S.gems < FREEZE_COST) return toast(`Te faltan ${FREEZE_COST - S.gems} 💎`);
+  S.gems -= FREEZE_COST; S.freezes++; save(); beep('chest'); toast('🧊 ¡Protector de racha equipado!');
+  if ($('#modal').classList.contains('open')) { const wasStreak = $('#modal').innerHTML.includes('días de racha') || $('#modal').innerHTML.includes('día de racha'); closeModal(); wasStreak ? streakSheet() : shopSheet(); }
+  render();
+}
+
+/* ============ frases: ver, editar, crear ============ */
+function itemSheet(id) {
+  const it = getItem(id); if (!it) return; const u = unitOf(id), m = S.mem[id];
+  showModal(`<div class="kicker">${u.icon} ${esc(u.title)} · ${(KIND[it.k] || KIND.S)[0]}</div>
+    <div class="en">${esc(it.en)}</div><div class="es">${esc(it.es)}</div>
+    <div class="pron-row">${it.pron ? `<span class="pron">🗣️ ${esc(it.pron)}</span>` : ''}<button class="spk sm" data-a="sayItem" data-id="${id}">🔊</button><button class="spk sm slow" data-a="sayItemSlow" data-id="${id}">🐢</button></div>
+    ${it.note ? `<div class="note">📌 ${esc(it.note)}</div>` : ''}
+    ${it.alt && it.alt.length ? `<p style="margin-top:14px">También vale: ${it.alt.map(esc).join(' · ')}</p>` : ''}
+    <p style="margin-top:12px">${m && m.seen ? `Dominio ${m.lvl}/5 · próximo repaso ${m.due <= Date.now() ? '<b>hoy</b>' : 'en ' + Math.max(1, Math.round((m.due - dayStart()) / DAY)) + ' días'}` : 'Todavía no la estudiaste.'}</p>
+    <div class="row2" style="margin-top:14px"><button class="btn ghost" data-a="editPhrase" data-id="${id}">✏️ Editar</button><button class="btn green" data-a="closeModal">Listo</button></div>`);
+}
+function openEdit(id) {
+  const it = id ? getItem(id) : { es: '', en: '', pron: '', note: '', k: 'S' }; if (!it) return;
+  EDIT = { id, k: it.k || 'S', custom: !id || !!S.custom[id] };
+  const kinds = EDIT.custom ? `<div class="lbl">Tipo</div><div class="chips" id="f-kind">${kindChips()}</div>` : '';
+  showModal(`<h3>${id ? '✏️ Editar frase' : '＋ Nueva frase'}</h3>
+    <label>Español *<input id="f-es" value="${esc(it.es)}" placeholder="¿Tienen reserva?"></label>
+    <label>Inglés *<input id="f-en" value="${esc(it.en)}" placeholder="Have you booked?" autocorrect="off"></label>
+    <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn small blue" data-a="speakField">🔊 Escuchar</button></div>
+    <label>Pronunciación<input id="f-pron" value="${esc(it.pron)}" placeholder="jav iu BUKT" autocorrect="off" autocapitalize="off"></label>
+    <label>Nota<input id="f-note" value="${esc(it.note)}" placeholder="Consejo o aclaración (opcional)"></label>
+    ${kinds}
+    <div class="row2" style="margin-top:20px"><button class="btn ghost" data-a="closeModal">Cancelar</button><button class="btn green" data-a="savePhrase">Guardar</button></div>
+    ${id && EDIT.custom ? '<button class="link danger" data-a="deletePhrase">Eliminar frase</button>' : ''}
+    ${id && !EDIT.custom && S.over[id] ? '<button class="link" data-a="restorePhrase">Volver al original</button>' : ''}`);
+  if (!id) setTimeout(() => { const e = $('#f-es'); if (e) e.focus(); }, 250);
+}
+function kindChips() { return Object.entries(KIND).map(([k, [l, c]]) => `<button class="chip ${c} ${EDIT.k === k ? 'on' : ''}" data-a="setKind" data-k="${k}">${l}</button>`).join(''); }
+function savePhrase() {
+  const v = k => ($('#f-' + k).value || '').trim(); const es = v('es'), en = v('en');
+  if (!es || !en) return toast('Completá español e inglés');
+  const data = { es, en, pron: v('pron'), note: v('note') };
+  if (EDIT.id && !EDIT.custom) S.over[EDIT.id] = data;
+  else if (EDIT.id) Object.assign(S.custom[EDIT.id], data, { k: EDIT.k });
+  else {
+    if (allItems().some(x => norm(x.es) === norm(es))) return toast('Ya existe una frase con ese español');
+    const id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    S.custom[id] = Object.assign({ id, k: EDIT.k, alt: [], unit: 'mine', ord: Date.now() }, data);
+  }
+  const wasNew = !EDIT.id; save(); closeModal(); render(); toast(wasNew ? '✅ Frase creada: está en "Mis frases"' : '✅ Cambios guardados');
+}
+async function deletePhrase() {
+  const id = EDIT.id; const it = getItem(id);
+  if (!(await ask('¿Eliminar frase?', `“${esc(it.es)}” y su progreso se van a borrar.`, 'Eliminar'))) return;
+  delete S.custom[id]; delete S.mem[id]; save(); closeModal(); render(); toast('🗑️ Frase eliminada');
+}
+
+/* ============ importar / exportar ============ */
+function splitRows(text, sep) {
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"' && f === '') q = true;
+    else if (ch === sep) { row.push(f); f = ''; }
+    else if (ch === '\n') { row.push(f); rows.push(row); row = []; f = ''; }
+    else f += ch;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+function decode(s) { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
+function stripHtml(s) { return decode(String(s).replace(/<[^>]*>/g, '')).replace(/ /g, ' ').trim(); }
+function parseBack(back) {
+  const segs = String(back).split(/<br\s*\/?>|<\/div>|<\/p>|\n/i).map(stripHtml).filter(Boolean); let en = '', pron = ''; const notes = [];
+  for (const sg of segs) { if (/^🗣/.test(sg)) pron = sg.replace(/^🗣️?\s*/, ''); else if (/^📌/.test(sg)) notes.push(sg.replace(/^📌️?\s*/, '')); else if (!en) en = sg; else notes.push(sg); }
+  return { en, pron, note: notes.join(' · ') };
+}
+function parseCSV(text) {
+  text = String(text).replace(/^﻿/, '').replace(/\r\n?/g, '\n'); let sep = null; const body = [];
+  for (const ln of text.split('\n')) { if (ln.startsWith('#')) { const m = ln.match(/^#separator:(.*)$/i); if (m) { const v = m[1].trim(); sep = { semicolon: ';', comma: ',', tab: '\t', pipe: '|' }[v.toLowerCase()] || v; } continue; } body.push(ln); }
+  if (!sep) { const first = body.find(l => l.trim()) || ''; sep = ['\t', ';', ',', '|'].map(s => [s, first.split(s).length]).sort((a, b) => b[1] - a[1])[0][0]; }
+  const out = [];
+  for (const r of splitRows(body.join('\n'), sep)) { if (r.length < 2) continue; const es = stripHtml(r[0]), b = parseBack(r[1]); if (es && b.en) out.push({ es, en: b.en, pron: b.pron, note: b.note }); }
+  return out;
+}
+let fileInput = null;
+function pickFile(cb) {
+  if (fileInput) fileInput.remove();
+  const i = fileInput = document.createElement('input'); i.type = 'file'; i.style.display = 'none'; document.body.appendChild(i);
+  i.onchange = () => { const f = i.files && i.files[0]; i.remove(); fileInput = null; if (!f) return; const r = new FileReader(); r.onload = () => cb(String(r.result)); r.onerror = () => toast('No se pudo leer el archivo'); r.readAsText(f, 'utf-8'); };
+  i.click();
+}
+function doImportCsv() {
+  pickFile(text => {
+    let list = []; try { list = parseCSV(text); } catch (e) {}
+    if (!list.length) return info('😕 No encontré frases', '<p>El archivo tiene que tener una frase por línea: <b>español;inglés</b>. También sirve el CSV que exporta Anki.</p>');
+    const have = new Set(allItems().map(x => norm(x.es))); let added = 0, skipped = 0; const base = Date.now();
+    list.forEach((x, i) => { if (have.has(norm(x.es))) { skipped++; return; } const id = 'c' + (base + i).toString(36) + Math.random().toString(36).slice(2, 5); S.custom[id] = Object.assign({ id, k: 'S', alt: [], unit: 'mine', ord: base + i }, x); have.add(norm(x.es)); added++; });
+    save(); render();
+    info('📥 Importación lista', `<p>✅ <b>${added}</b> frases nuevas en la unidad “Mis frases”.</p>${skipped ? `<p>↔️ <b>${skipped}</b> ya estaban en la app (no se duplicaron).</p>` : ''}`);
+  });
+}
+async function shareFile(name, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  try { const file = new File([blob], name, { type: mime }); if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return true; } }
+  catch (e) { if (e && e.name === 'AbortError') return false; }
+  const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); return true;
+}
+async function backup() {
+  const data = JSON.stringify({ app: 'ingles-de-sala', version: APP_VERSION, exportedAt: new Date().toISOString(), state: S });
+  if (await shareFile(`ingles-de-sala-copia-${dayKey()}.json`, data, 'application/json')) { S.lastBackup = Date.now(); save(); render(); toast('💾 Copia lista. Guardala en Archivos o Drive'); }
+}
+function restore() {
+  pickFile(async text => {
+    let st = null; try { const d = JSON.parse(text); st = d && d.state ? d.state : d; } catch (e) {}
+    if (!st || typeof st !== 'object' || !(st.v === 2 || st.cards)) return toast('Ese archivo no es una copia de Inglés de Sala');
+    if (!(await ask('¿Restaurar copia?', 'Se reemplaza todo tu progreso actual por el de la copia.', 'Restaurar', 'blue'))) return;
+    S = st.v === 2 ? normalize(st) : normalize(migrateV1(st, freshState())); S.onboarded = true; save(); SES = null; VIEW = 'home'; render(); toast('♻️ Copia restaurada');
+  });
+}
+function csvField(s) { s = String(s); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function exportCsv() {
+  const lines = ['#separator:Semicolon', '#html:true', '#tags column:3'];
+  for (const it of allItems()) {
+    let back = `<b>${esc(it.en)}</b>`; if (it.pron) back += `<br><br>🗣️ <i>${esc(it.pron)}</i>`; if (it.note) back += `<br>📌 ${esc(it.note)}`;
+    lines.push([csvField(it.es), csvField(back), csvField(unitOf(it.id).title.replace(/\s+/g, '_').toLowerCase())].join(';'));
+  }
+  shareFile('ingles-de-sala.csv', '﻿' + lines.join('\n') + '\n', 'text/csv');
+}
+
+/* ============ confeti ============ */
+function confetti() {
+  const cv = document.createElement('canvas'); cv.className = 'confetti'; document.body.appendChild(cv);
+  const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.width = innerWidth * dpr, H = cv.height = innerHeight * dpr, ctx = cv.getContext('2d');
+  const cols = ['#58CC02', '#1CB0F6', '#FF4B4B', '#FF9600', '#FFC800', '#CE82FF'];
+  const P = Array.from({ length: 150 }, () => ({ x: W / 2 + (Math.random() - .5) * W * .4, y: H * .3, vx: (Math.random() - .5) * 16 * dpr, vy: (-Math.random() * 17 - 5) * dpr, s: (7 + Math.random() * 8) * dpr, r: Math.random() * 6, vr: (Math.random() - .5) * .35, c: cols[Math.random() * 6 | 0] }));
+  const t0 = performance.now();
+  (function f(t) { ctx.clearRect(0, 0, W, H); for (const p of P) { p.vy += .5 * dpr; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * .66); ctx.restore(); }
+    if (t - t0 < 3200) requestAnimationFrame(f); else cv.remove(); })(t0);
+}
+
+/* ============ eventos ============ */
+function pairTap(side, id) {
+  const ex = cur(); if (!ex || ex.t !== 'pairs' || ex.matched.includes(id) || SES.phase !== 'q') return;
+  if (side === 'L') ex.selL = ex.selL === id ? null : id; else ex.selR = ex.selR === id ? null : id;
+  if (side === 'R' && ex.selR) speak(getItem(id).en);
+  if (ex.selL && ex.selR) {
+    if (ex.selL === ex.selR) { ex.matched.push(ex.selL); beep('tap'); ex.selL = ex.selR = null; if (ex.matched.length === ex.ids.length) return grade(true); }
+    else { ex.flash = [ex.selL, ex.selR]; ex.selL = ex.selR = null; beep('bad'); render(); setTimeout(() => { if (cur() === ex) { ex.flash = null; render(); } }, 450); return; }
+  }
+  render();
+}
+const A = {
+  go: el => { VIEW = el.dataset.v; SCROLL_DONE = false; render(); window.scrollTo(0, 0); },
+  startApp: () => { S.onboarded = true; save(); VIEW = 'home'; render(); },
+  node: el => nodeSheet(el.dataset.id),
+  startNode: el => startNode(el.dataset.id),
+  guide: el => guideSheet(el.dataset.u),
+  practice: el => startPractice(el.dataset.p),
+  quit: () => quitLesson(),
+  pick: el => { const ex = cur(); if (SES.phase !== 'q') return; ex.choice = ex.opts[+el.dataset.i]; beep('tap'); if (ex.t === 'mc_es_en') speak(ex.choice); render(); },
+  tile: el => { const ex = cur(); const i = +el.dataset.i; if (SES.phase !== 'q' || ex.sel.includes(i)) return; ex.sel.push(i); beep('tap'); render(); },
+  untile: el => { const ex = cur(); if (SES.phase !== 'q') return; ex.sel.splice(+el.dataset.j, 1); render(); },
+  check: () => check(),
+  cont: () => cont(),
+  spoke: () => { const ex = cur(); ex.stage = 1; render(); speak(getItem(ex.id).en); },
+  selfOk: () => grade(true),
+  selfBad: () => grade(false),
+  pairL: el => pairTap('L', el.dataset.id),
+  pairR: el => pairTap('R', el.dataset.id),
+  showText: () => { const ex = cur(); ex.showText = true; render(); },
+  cardRev: () => { const ex = cur(); if (ex.rev) return; ex.rev = true; render(); if (S.settings.autoAudio) speak(getItem(ex.id).en); },
+  cardYes: () => cardAnswer(true),
+  cardNo: () => cardAnswer(false),
+  speakCur: () => { const ex = cur(); if (ex && ex.id) speak(getItem(ex.id).en); },
+  speakCurSlow: () => { const ex = cur(); if (ex && ex.id) speak(getItem(ex.id).en, true); },
+  speakDlg: () => { const ex = cur(); if (ex && ex.dlg) speak(DLGS[ex.dlg].en); },
+  speakDlgSlow: () => { const ex = cur(); if (ex && ex.dlg) speak(DLGS[ex.dlg].en, true); },
+  noListen: () => {
+    S.settings.noListenUntil = Date.now() + HOUR; save(); const ex = cur();
+    if (ex.t === 'dialog') ex.showText = true; else SES.q[0] = exFor(getItem(ex.id), ex.lv || 1);
+    toast('🔇 Sin ejercicios de audio durante 1 hora'); render(); onShow();
+  },
+  noSpeak: () => { S.settings.noSpeakUntil = Date.now() + HOUR; save(); const ex = cur(); SES.q[0] = exFor(getItem(ex.id), ex.lv || 2); toast('🤐 Sin ejercicios de hablar durante 1 hora'); render(); onShow(); },
+  nextReward: () => { REWARDS.shift(); if (!REWARDS.length) { VIEW = RETURN || 'home'; SCROLL_DONE = false; } render(); window.scrollTo(0, 0); },
+  streakSheet: () => streakSheet(), shopSheet: () => shopSheet(), goalSheet: () => goalSheet(), buyFreeze: () => buyFreeze(),
+  setGoal: el => { S.settings.goal = +el.dataset.g; save(); render(); if ($('#modal').classList.contains('open')) goalSheet(); },
+  hideInstall: () => { S.settings.hideInstall = true; save(); render(); },
+  phUnit: el => { PH_U = el.dataset.u; render(); },
+  itemSheet: el => itemSheet(el.dataset.id),
+  sayItem: el => speak(getItem(el.dataset.id).en),
+  sayItemSlow: el => speak(getItem(el.dataset.id).en, true),
+  newPhrase: () => openEdit(null),
+  editPhrase: el => openEdit(el.dataset.id),
+  setKind: el => { EDIT.k = el.dataset.k; $('#f-kind').innerHTML = kindChips(); },
+  speakField: () => { const v = ($('#f-en').value || '').trim(); if (v) speak(v); },
+  savePhrase: () => savePhrase(), deletePhrase: () => deletePhrase(),
+  restorePhrase: () => { delete S.over[EDIT.id]; save(); closeModal(); render(); toast('Frase original restaurada'); },
+  importCsv: () => doImportCsv(), exportCsv: () => exportCsv(), backup: () => backup(), restore: () => restore(),
+  closeModal: () => closeModal(), noop: () => {},
+  confirmYes: () => { const r = CONFIRM; CONFIRM = null; closeModal(); r && r(true); },
+  confirmNo: () => closeModal(),
+  toggle: el => { const k = el.dataset.k; S.settings[k] = !S.settings[k]; if (k === 'listenEx') S.settings.noListenUntil = 0; if (k === 'speakEx') S.settings.noSpeakUntil = 0; save(); render(); },
+  rate: el => { S.settings.rate = +el.dataset.r; save(); render(); speak('Good evening. How many is it for?'); },
+  testVoice: () => speak('Good evening. Have you booked?'),
+  resetProgress: async () => {
+    if (!(await ask('¿Reiniciar todo el progreso?', 'Se borran lecciones, racha, XP, gemas y logros. Tus frases propias se mantienen.', 'Reiniciar'))) return;
+    const keep = { custom: S.custom, over: S.over, settings: S.settings, lastBackup: S.lastBackup }; S = normalize(Object.assign(freshState(), keep)); S.onboarded = true; save(); VIEW = 'home'; render(); toast('Progreso reiniciado');
+  },
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
+  const fn = A[el.dataset.a]; if (fn) { if (el.dataset.a !== 'noop') e.preventDefault(); fn(el, e); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'ans' && SES) { const ex = cur(); ex.val = e.target.value; const b = $('#checkBtn'); if (b) b.disabled = !canCheck(ex); }
+  if (e.target.id === 'phq') { PH_Q = e.target.value; const l = $('#phlist'); if (l) l.innerHTML = phraseListHtml(); }
+});
+document.addEventListener('change', e => { if (e.target.dataset.c === 'voice') { S.settings.voice = e.target.value; save(); speak('Good evening. Here is your table.'); } });
+document.addEventListener('keydown', e => {
+  if (VIEW !== 'lesson' || !SES || $('#modal').classList.contains('open')) return;
+  const ex = cur(), inText = e.target.id === 'ans';
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (SES.phase === 'fb') cont(); else if (ex.t === 'intro') cont(); else check(); return; }
+  if (inText) return;
+  if (SES.phase === 'q' && /^[1-4]$/.test(e.key) && ex.opts && ex.opts[+e.key - 1] != null) { ex.choice = ex.opts[+e.key - 1]; render(); }
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ['home', 'practice', 'profile'].includes(VIEW)) render(); });
+
+applyFreezes();
+render();
+if (FREEZE_MSG) setTimeout(() => toast(FREEZE_MSG), 500);
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+if ('serviceWorker' in navigator && location.protocol !== 'file:') window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>
